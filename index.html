@@ -4,219 +4,190 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ИИ-практикум Костанай</title>
-<meta name="theme-color" content="#0A1428">
+<meta name="theme-color" content="#050505">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Manrope:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap">
 <style>
+  /* формат клуба: чёрный фон, золото, карточки-курсы с прогрессом, папки, вкладки снизу */
   :root {
-    --bg: #0A1428;
-    --card: #12224A;
-    --card-2: #182B58;
-    --line: rgba(120, 160, 230, 0.16);
-    --line-2: rgba(120, 160, 230, 0.3);
-    --text: #EEF3FB;
-    --muted: #A9BEDD;
-    --accent: #4DA3FF;
-    --accent-strong: #1656D6;
-    --gold: #F3C14B;
-    --green: #3DDC97;
+    --bg: #050505; --card: #111111; --card-2: #1a1a1a; --line: rgba(255,255,255,.09); --line-2: rgba(243,193,75,.35);
+    --text: #F5F2EA; --muted: #9A958A; --gold: #F3C14B; --gold-2: #FFDF8A; --ink: #140F05; --green: #3DDC97;
+    --head: "Oswald", "Arial Narrow", sans-serif; --body: "Manrope", system-ui, sans-serif;
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body { background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
-  .h { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 900; letter-spacing: -0.01em; line-height: 1.12; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 500 15px/1.45 var(--body); }
+  body { padding: 14px 16px calc(100px + var(--safe-b)); max-width: 560px; margin: 0 auto; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  .h { font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: .98; margin: 0; }
+  .gold { color: var(--gold); }
+  .screen { display: none; } .screen.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .app { max-width: 520px; margin: 0 auto; min-height: 100%; padding: 16px 16px calc(96px + var(--safe-b)); }
-  .screen { display: none; animation: in .35s ease; }
-  .screen.on { display: block; }
-  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+  /* профиль */
+  .me { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+  .ava { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font: 800 20px var(--body); color: var(--ink); background: linear-gradient(135deg, var(--gold-2), var(--gold)); flex: none; overflow: hidden; }
+  .ava img { width: 100%; height: 100%; object-fit: cover; }
+  .me b { display: block; font-size: 17px; }
+  .me small { color: var(--gold); font-weight: 700; } .me small i { color: var(--muted); font-style: normal; font-weight: 600; margin-left: 8px; }
 
-  /* верх */
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-  .hello small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
-  .hello b { font-size: 17px; }
-  .pts { display: flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; background: var(--gold); color: #1C1400; font-weight: 900; font-variant-numeric: tabular-nums; box-shadow: 0 6px 24px rgba(243, 193, 75, .3); transition: transform .2s; }
-  .pts.bump { transform: scale(1.15); }
+  /* баннер «начни с этого» */
+  .hero { margin: 16px 0; padding: 22px 20px 20px; border-radius: 26px; background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: var(--ink); }
+  .hero small { font: 800 12px var(--body); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+  .hero .h { font-size: 34px; margin: 6px 0 16px; }
+  .hero .go { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 16px 20px; border-radius: 18px; background: #0b0b0b; color: var(--gold); font-weight: 800; }
 
-  .title { font-size: 25px; margin: 4px 0 6px; }
-  .sub { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
-  .label { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
-  .row { display: flex; align-items: center; gap: 12px; }
-  .grow { flex: 1; min-width: 0; }
+  /* карточка-курс */
+  .course { position: relative; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); overflow: hidden; min-height: 250px; }
+  .course .bg { position: absolute; inset: 0 0 0 30%; background-size: cover; background-position: center; }
+  .course .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--card) 0%, rgba(17,17,17,.65) 35%, rgba(17,17,17,.1) 70%), linear-gradient(0deg, var(--card) 0%, transparent 45%); }
+  .course .in { position: relative; padding: 22px 20px 18px; }
+  .course .h { font-size: 34px; } .course .h span { color: var(--gold); display: block; }
+  .course p { margin: 14px 0 22px; max-width: 78%; color: #E9E4D8; }
+  .course .row { display: flex; gap: 10px; align-items: center; }
+  .pill { flex: none; padding: 14px 18px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--line); font: 600 20px var(--head); letter-spacing: .02em; }
+  .pill.done { color: var(--green); }
+  .start { flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 800; }
+  .course.locked .start { background: #262626; color: var(--muted); }
 
-  /* прогресс */
-  .progress { position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 22px; background: linear-gradient(135deg, rgba(77, 163, 255, .2), rgba(22, 86, 214, .25)); border: 1px solid rgba(77, 163, 255, .35); }
-  .ring { width: 70px; height: 70px; flex: none; position: relative; }
-  .ring svg { transform: rotate(-90deg); }
-  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Montserrat'; font-weight: 900; font-size: 17px; }
-  .progress b.t { display: block; font-size: 17px; margin-bottom: 2px; }
-  .progress span { color: var(--muted); font-size: 13.5px; }
+  /* папки */
+  .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 6px; }
+  .folder { position: relative; padding-top: 14px; text-align: left; }
+  .folder::before { content: ""; position: absolute; top: 0; left: 0; width: 46%; height: 22px; border-radius: 14px 14px 0 0; background: #1c1c1c; }
+  .folder .box { position: relative; border-radius: 0 18px 18px 18px; background: #1c1c1c; padding: 8px; }
+  .folder .pic { height: 110px; border-radius: 14px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+  .folder .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85), transparent 60%); }
+  .folder b { position: absolute; right: 12px; bottom: 10px; z-index: 1; font: 700 19px/1 var(--head); text-transform: uppercase; text-align: right; }
 
-  /* карточки практик */
-  .pr { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; transition: transform .1s; }
-  .pr:active { transform: scale(.98); }
-  .pr .n { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-family: 'Montserrat'; font-weight: 900; font-size: 17px; background: var(--card-2); color: var(--accent); }
-  .pr b { display: block; font-size: 15px; }
-  .pr span { font-size: 12.5px; color: var(--muted); }
-  .pr .go { color: var(--muted); font-size: 20px; }
-  .pr.done .n { background: rgba(61, 220, 151, .16); color: var(--green); }
-  .pr.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px rgba(77, 163, 255, .15); }
-  .pr.next .go { color: var(--accent); }
-  .pr.sub { margin-left: 22px; width: calc(100% - 22px); padding: 11px 14px; }
-  .pr.sub .n { width: 34px; height: 34px; font-size: 13px; border-radius: 11px; }
-  .pr.bonus .n { background: rgba(243, 193, 75, .15); color: var(--gold); }
-  .pr.locked { opacity: .45; }
-  .lock { padding: 20px; margin-bottom: 14px; border-radius: 22px; background: linear-gradient(135deg, rgba(243, 193, 75, .14), rgba(22, 86, 214, .2)); border: 1px solid rgba(243, 193, 75, .35); text-align: center; }
-  .lock-ic { font-size: 34px; margin-bottom: 6px; }
-  .lock b { display: block; font-size: 17px; }
-  .lock p { color: var(--muted); font-size: 14px; margin: 8px 0 14px; }
-  .lock p b { display: inline; font-size: 14px; color: var(--text); }
+  /* список уроков и библиотека */
+  .back { display: inline-flex; gap: 6px; align-items: center; padding: 10px 16px; border-radius: 999px; background: var(--card-2); font-weight: 700; margin: 0 0 16px; }
+  .ttl { font-size: 38px; margin: 0 0 6px; } .sub { color: var(--muted); margin: 0 0 18px; }
+  .bar { height: 6px; border-radius: 3px; background: #222; margin: 0 0 18px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+  .les { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .les .th { position: relative; width: 132px; height: 76px; flex: none; border-radius: 14px; background: #222 center/cover; overflow: hidden; }
+  .les .th::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 12px; display: grid; place-items: center; }
+  .les .th.ok::after { content: "✓"; background: var(--green); }
+  .les small { color: var(--muted); font-size: 12px; display: block; } .les b { display: block; line-height: 1.25; margin-top: 2px; }
+  .les.lock { opacity: .45; } .les.lock .th::after { content: "🔒"; background: #333; }
 
-  /* экран практики */
-  .page { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; transform: translateX(100%); transition: transform .32s cubic-bezier(.2, .9, .3, 1); }
-  .page.on { transform: none; }
-  .page-in { max-width: 520px; margin: 0 auto; padding: 14px 16px calc(110px + var(--safe-b)); }
-  .back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px 8px 8px; margin-bottom: 10px; border-radius: 12px; color: var(--muted); font-weight: 800; }
-  .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-  .intro { color: var(--muted); font-size: 15.5px; margin: 10px 0 18px; }
-  .steps { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
-  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
-  .steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-strong); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
-  .prompt { margin-top: 12px; border-radius: 18px; background: #0E1B3B; border: 1.5px solid rgba(77, 163, 255, .55); overflow: hidden; }
-  .prompt-label { padding: 13px 14px 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
-  .prompt-text { position: relative; padding: 10px 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; max-height: 132px; overflow: hidden; }
-  .prompt-text::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 52px; background: linear-gradient(transparent, #0E1B3B); pointer-events: none; }
-  .prompt.open .prompt-text { max-height: none; }
-  .prompt.open .prompt-text::after { display: none; }
-  .prompt-actions { display: flex; gap: 8px; padding: 0 10px 10px; }
-  .tip { display: flex; gap: 10px; margin-top: 16px; padding: 13px 14px; border-radius: 0 14px 14px 0; background: rgba(77, 163, 255, .1); border-left: 3px solid var(--accent); font-size: 14.5px; }
+  /* урок */
+  .player { width: 100%; aspect-ratio: 16/9; border-radius: 18px; background: #000; overflow: hidden; margin: 0 0 16px; border: 1px solid var(--line); }
+  .player video { width: 100%; height: 100%; display: block; background: #000; }
+  .player .ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; }
+  .eyebrow { color: var(--gold); font-weight: 800; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .lt { font-size: 30px; margin: 6px 0 10px; }
+  .intro { color: #E9E4D8; margin: 0 0 16px; }
+  .steps { margin: 0 0 16px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--card-2); color: var(--gold); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .prompt { border: 1px solid var(--line-2); border-radius: 18px; padding: 14px; margin: 0 0 12px; background: var(--card); }
+  .prompt-label { font-weight: 800; margin: 0 0 8px; color: var(--gold); }
+  .prompt-text { white-space: pre-wrap; color: #DDD7CB; font-size: 14px; max-height: 120px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); }
+  .prompt.open .prompt-text { max-height: none; -webkit-mask-image: none; }
+  .prompt-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; padding: 13px 14px; border-radius: 14px; font-weight: 800; text-align: center; }
+  .btn-gold { background: var(--gold); color: var(--ink); } .btn-soft { background: var(--card-2); } .btn-green { background: var(--green); color: var(--ink); }
+  .btn-wide { width: 100%; display: block; }
+  .tip { display: flex; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(243,193,75,.08); border: 1px solid var(--line-2); margin: 6px 0 0; }
+  .lesson-acts { display: flex; gap: 10px; margin: 18px 0 0; }
+  .star { flex: none; width: 52px; border-radius: 14px; background: var(--card-2); font-size: 20px; }
+  .star.on { color: var(--gold); }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 14px; font-weight: 800; font-size: 15px; transition: transform .1s, background .2s; white-space: nowrap; text-decoration: none; color: var(--text); }
-  .btn:active { transform: scale(.97); }
-  .btn-blue { background: var(--accent-strong); color: #fff; }
-  .btn-gold { background: var(--gold); color: #1C1400; }
-  .btn-green { background: #1F7A4D; color: #fff; }
-  .btn-soft { background: var(--card-2); border: 1px solid var(--line-2); }
-  .btn-wide { width: 100%; padding: 16px; font-size: 16px; }
-  .btn-copy { flex: 1; }
-  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; padding: 10px 16px calc(12px + var(--safe-b)); background: rgba(10, 20, 40, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: none; }
-  .dock.on { display: block; }
-  .dock-in { max-width: 520px; margin: 0 auto; display: flex; gap: 8px; }
-  .dock .btn { flex: 1; padding: 15px 10px; }
+  /* участники, чаты, бонусы */
+  .tabs2 { display: flex; border-bottom: 1px solid var(--line); margin: 0 0 6px; }
+  .tabs2 button { flex: 1; padding: 12px 0; color: var(--muted); font-weight: 700; border-bottom: 2px solid transparent; }
+  .tabs2 button.on { color: var(--text); border-color: var(--gold); }
+  .row-link { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .row-link .ic { width: 50px; height: 50px; border-radius: 14px; background: var(--card-2); display: grid; place-items: center; font-size: 22px; flex: none; }
+  .row-link .grow { flex: 1; } .row-link small { display: block; color: var(--muted); font-size: 13px; } .row-link .arr { color: var(--gold); font-size: 18px; }
+  .person { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .person b { font-size: 16px; } .person .tag { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 800; }
+  .person p { margin: 6px 0 0; color: #DDD7CB; }
+  .big { font: 700 92px/1 var(--head); color: var(--gold); }
+  .card { border: 1px solid var(--line); border-radius: 20px; background: var(--card); padding: 16px; margin: 0 0 12px; }
+  .line { display: flex; justify-content: space-between; padding: 6px 0; } .line s { color: var(--muted); }
+  .refbox { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 18px; padding: 8px 8px 8px 14px; margin: 10px 0; }
+  .refbox span { flex: 1; font-size: 13px; word-break: break-all; color: #DDD7CB; }
+  .refbox button { width: 48px; height: 48px; border-radius: 14px; background: var(--gold); color: var(--ink); font-size: 18px; }
+  .sec { font-size: 30px; margin: 26px 0 10px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  .event { margin: 0 0 16px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line-2); background: rgba(243,193,75,.06); }
+  .event small { color: var(--muted); display: block; } .event b { color: var(--gold); }
+  .timeline .day { color: var(--text); font-weight: 800; margin: 18px 0 4px; }
+  .ver { color: #555; font-size: 12px; text-align: center; margin: 24px 0 0; }
 
-  /* баллы */
-  .wallet { position: relative; overflow: hidden; padding: 20px; border-radius: 24px; background: radial-gradient(circle at 85% 0%, rgba(243, 193, 75, .35), transparent 60%), linear-gradient(135deg, #1B2C5C, #12224A); border: 1px solid rgba(243, 193, 75, .4); }
-  .wallet small { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .wallet .big { font-family: 'Montserrat'; font-weight: 900; font-size: 44px; color: var(--gold); line-height: 1.05; margin: 4px 0 6px; font-variant-numeric: tabular-nums; text-shadow: 0 0 30px rgba(243, 193, 75, .35); }
-  .wallet p { color: var(--muted); font-size: 13.5px; }
-  .price { display: flex; flex-direction: column; gap: 8px; }
-  .price .line { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; }
-  .price .line span { color: var(--muted); }
-  .price .line s { color: var(--muted); }
-  .price .final { padding-top: 10px; border-top: 1px solid var(--line); font-weight: 900; font-size: 17px; }
-  .price .final b { color: var(--gold); font-family: 'Montserrat'; font-size: 22px; }
-  .todo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); margin-bottom: 6px; font-size: 14px; font-weight: 700; }
-  .todo b { color: var(--gold); white-space: nowrap; }
-  .log { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .log span small { display: block; color: var(--muted); font-size: 12px; }
-  .log b { color: var(--gold); white-space: nowrap; }
-  .invite { padding: 18px; border-radius: 22px; background: linear-gradient(135deg, rgba(61, 220, 151, .14), rgba(77, 163, 255, .12)); border: 1px solid rgba(61, 220, 151, .35); }
-  .invite p { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
-  .invite .stat { display: flex; gap: 8px; margin-top: 12px; }
-  .invite .stat div { flex: 1; padding: 10px; border-radius: 14px; background: rgba(0, 0, 0, .2); text-align: center; font-size: 12px; color: var(--muted); font-weight: 700; }
-  .invite .stat b { display: block; font-family: 'Montserrat'; font-size: 22px; color: var(--text); }
-  .skel { height: 120px; border-radius: 22px; background: linear-gradient(90deg, var(--card) 25%, var(--card-2) 50%, var(--card) 75%); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  /* нижние вкладки */
+  .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--safe-b)); width: calc(100% - 24px); max-width: 540px; display: flex; padding: 6px; border-radius: 28px; background: rgba(22,22,22,.92); backdrop-filter: blur(14px); border: 1px solid var(--line); z-index: 20; }
+  .nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 22px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .nav button svg { width: 24px; height: 24px; }
+  .nav button.on { color: var(--gold); background: #0b0b0b; }
+
+  /* экран урока поверх */
+  .page { position: fixed; inset: 0; background: var(--bg); overflow-y: auto; transform: translateX(100%); transition: transform .28s ease; z-index: 30; padding: 14px 16px calc(40px + var(--safe-b)); }
+  .page.on { transform: none; } .page-in { max-width: 560px; margin: 0 auto; }
+  .toast { position: fixed; left: 50%; bottom: calc(100px + var(--safe-b)); transform: translate(-50%, 20px); opacity: 0; padding: 12px 18px; border-radius: 14px; background: #222; color: var(--text); font-weight: 700; z-index: 50; transition: .25s; max-width: 90%; text-align: center; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+  .pop { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.6); opacity: 0; text-align: center; z-index: 61; transition: .3s; pointer-events: none; }
+  .pop.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .pop b { display: block; font: 700 72px var(--head); color: var(--gold); } .pop span { font-weight: 800; }
+  .skel { height: 80px; border-radius: 18px; background: linear-gradient(90deg, #151515, #1e1e1e, #151515); background-size: 200% 100%; animation: sk 1.2s infinite; }
   @keyframes sk { to { background-position: -200% 0; } }
-
-  /* ещё */
-  .link { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); margin-bottom: 8px; color: var(--text); font-weight: 700; text-decoration: none; }
-  .link .e { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; background: var(--card-2); flex: none; }
-  .link small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; }
-  .link .go { margin-left: auto; color: var(--muted); }
-  .event { padding: 16px; border-radius: 20px; background: linear-gradient(135deg, var(--accent-strong), #0D3A9E); }
-  .event small { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-  .event b { display: block; font-size: 17px; margin-top: 4px; }
-  .demo { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 8px; }
-  .ver { margin-top: 18px; text-align: center; font-size: 11.5px; color: var(--muted); opacity: .6; }
-
-  /* нижнее меню */
-  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 8px 10px calc(8px + var(--safe-b)); background: rgba(10, 20, 40, .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
-  .tabs-in { max-width: 520px; margin: 0 auto; display: flex; }
-  .tabb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 11px; font-weight: 800; position: relative; }
-  .tabb .e { font-size: 22px; filter: grayscale(1); opacity: .65; transition: all .2s; }
-  .tabb.on { color: var(--text); }
-  .tabb.on .e { filter: none; opacity: 1; transform: translateY(-2px); }
-  .tabb.on::after { content: ""; position: absolute; top: -9px; width: 26px; height: 3px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-
-  /* всплывашки */
-  .pop { position: fixed; left: 50%; top: 40%; z-index: 90; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; text-align: center; transition: all .45s cubic-bezier(.2, 1.4, .4, 1); }
-  .pop.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  .pop b { display: block; font-family: 'Montserrat'; font-weight: 900; font-size: 50px; color: var(--gold); text-shadow: 0 0 40px rgba(243, 193, 75, .7); }
-  .pop span { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(18, 34, 74, .95); border: 1px solid var(--line-2); font-weight: 800; font-size: 14px; }
-  canvas#fx { position: fixed; inset: 0; z-index: 89; pointer-events: none; }
-  .toast { position: fixed; left: 16px; right: 16px; top: 12px; z-index: 95; max-width: 488px; margin: 0 auto; padding: 13px 16px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--line-2); font-weight: 700; font-size: 14px; transform: translateY(-150%); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2); }
-  .toast.on { transform: none; }
 </style>
 </head>
 <body>
-<div class="app">
 
-  <!-- ПРАКТИКИ -->
-  <section class="screen on" id="s-practices">
-    <div class="bar">
-      <div class="hello"><small>Привет,</small><b id="meName">участник</b></div>
-      <button class="pts" id="ptsPill" data-tab="points">💎 <span id="ptsVal">…</span></button>
-    </div>
-    <div class="progress" id="progBox">
-      <div class="ring"><svg width="70" height="70"><circle cx="35" cy="35" r="29" stroke="rgba(255,255,255,.1)" stroke-width="7" fill="none"/><circle id="ringArc" cx="35" cy="35" r="29" stroke="#4DA3FF" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="182.2" style="transition:stroke-dashoffset .8s"/></svg><b id="ringTxt">0/7</b></div>
-      <div><b class="t" id="progTitle">7 практик</b><span id="progHint">Делайте по порядку: каждая следующая опирается на предыдущую</span></div>
-    </div>
-    <div class="label">Практики</div>
-    <div id="list"></div>
-  </section>
+<!-- ГЛАВНАЯ -->
+<section class="screen on" id="s-home">
+  <div class="me"><div class="ava" id="ava">ИИ</div><div style="flex:1"><b id="meName">Участник</b><small id="meStatus">ИИ-практикум</small></div></div>
+  <div id="eventBox"></div>
+  <div class="hero" id="hero">
+    <small>Начни с этого</small>
+    <div class="h" id="heroTitle">Собери своего<br>ИИ-помощника</div>
+    <button class="go" id="heroBtn"><span id="heroBtnTxt">Практика 1: интервью</span><span>→</span></button>
+  </div>
+  <div id="courses"></div>
+  <div class="folders" id="folders"></div>
+</section>
 
-  <!-- БАЛЛЫ -->
-  <section class="screen" id="s-points">
-    <h1 class="h title">Мои баллы</h1>
-    <p class="sub">1 балл = 1 ₸ скидки на обучение «ИИ-автоматизация бизнеса»</p>
-    <div id="pointsBody"><div class="skel"></div></div>
-  </section>
+<!-- УЧАСТНИКИ -->
+<section class="screen" id="s-people">
+  <h1 class="h ttl">Участники</h1>
+  <p class="sub">Что говорят те, кто уже прошёл практикум</p>
+  <div id="people"><div class="skel"></div></div>
+</section>
 
-  <!-- ЕЩЁ -->
-  <section class="screen" id="s-more">
-    <h1 class="h title">Полезное</h1>
-    <p class="sub">ChatGPT, разбор бизнеса и связь с Валерием</p>
-    <div id="eventBox"></div>
-    <div class="label">ChatGPT</div>
-    <button class="link" data-gpt><span class="e">💬</span><span>Открыть ChatGPT<small>Откроется приложение на телефоне</small></span><span class="go">›</span></button>
-    <a class="link" href="https://apps.apple.com/app/chatgpt/id6448311069" data-ext><span class="e">🍏</span><span>Установить на iPhone<small>App Store</small></span><span class="go">›</span></a>
-    <a class="link" href="https://play.google.com/store/apps/details?id=com.openai.chatgpt" data-ext><span class="e">🤖</span><span>Установить на Android<small>Google Play</small></span><span class="go">›</span></a>
-    <div class="label">Дальше</div>
-    <button class="link" data-bot="diag"><span class="e">🔍</span><span>Бесплатный ИИ-разбор бизнеса<small>5 вопросов — персональный план · +1 000 баллов</small></span><span class="go">›</span></button>
-    <button class="link" data-bot="lead"><span class="e">🎓</span><span>Обучение «ИИ-автоматизация бизнеса»<small>Группа до 5 человек · 8 занятий</small></span><span class="go">›</span></button>
-    <button class="link" id="lnChannel"><span class="e">📰</span><span>Канал практикума<small>Новости ИИ и инструменты каждый день</small></span><span class="go">›</span></button>
-    <a class="link" id="lnWa" href="#" data-ext><span class="e">📞</span><span>Вопрос Валерию<small>WhatsApp · 8 747 169 93 50</small></span><span class="go">›</span></a>
-    <p class="demo" id="demoNote" hidden>Демо-режим: приложение открыто не из Telegram, баллы тестовые.</p>
-    <p class="ver" id="ver"></p>
-  </section>
-</div>
+<!-- ЧАТЫ -->
+<section class="screen" id="s-chats">
+  <h1 class="h ttl">Каналы и чаты</h1>
+  <div id="chats"></div>
+</section>
 
-<!-- экран практики -->
+<!-- БИБЛИОТЕКА -->
+<section class="screen" id="s-lib">
+  <h1 class="h ttl">Моя библиотека</h1>
+  <div class="tabs2" id="libTabs"><button class="on" data-lib="hist">История</button><button data-lib="fav">Избранное <span id="favN"></span></button><button data-lib="done">Пройденное <span id="doneN"></span></button></div>
+  <div id="lib"></div>
+</section>
+
+<!-- БОНУСЫ -->
+<section class="screen" id="s-bonus">
+  <h1 class="h ttl">Бонусы</h1>
+  <div id="bonus"><div class="skel"></div></div>
+  <p class="ver" id="ver"></p>
+</section>
+
 <div class="page" id="page"><div class="page-in" id="pageBody"></div></div>
-<div class="dock" id="dock"><div class="dock-in">
-  <button class="btn btn-soft" data-gpt>💬 ChatGPT</button>
-  <button class="btn btn-blue" id="doneBtn">✓ Готово</button>
-</div></div>
 
-<nav class="tabs"><div class="tabs-in">
-  <button class="tabb on" data-tab="practices"><span class="e">🧠</span>Практики</button>
-  <button class="tabb" data-tab="points"><span class="e">💎</span>Баллы</button>
-  <button class="tabb" data-tab="more"><span class="e">✨</span>Ещё</button>
-</div></nav>
+<nav class="nav" id="nav">
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
+  <button data-tab="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg>Участники</button>
+  <button data-tab="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12v9H8l-4 3z"/><path d="M16 8h4v9l-3-2.5h-6V13"/></svg>Чаты</button>
+  <button data-tab="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M8 4v16M12 4v16"/><path d="m15 5 4 14"/></svg>Библиотека</button>
+  <button data-tab="bonus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8z"/></svg>Бонусы</button>
+</nav>
 
 <canvas id="fx"></canvas>
 <div class="pop" id="pop"><b id="popVal"></b><span id="popTxt"></span></div>
@@ -224,39 +195,42 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
-if (tg) {
-  tg.ready();
-  tg.expand();
-  try { tg.setHeaderColor("#0A1428"); tg.setBackgroundColor("#0A1428"); tg.setBottomBarColor?.("#0A1428"); } catch {}
-}
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const fmt = (n) => Number(n).toLocaleString("ru-RU").replace(/[, ]/g, " ");
+const fmt = (n) => Number(n).toLocaleString("ru-RU").replace(/[, ]/g, " ");
+
+// курсы на главной: из практик content.json
+const COURSES = [
+  { id: "main", t1: "ИИ-практикум", t2: "для бизнеса", text: "7 практик: паспорт бизнеса, ИИ-сотрудник, посты, Reels, фото, продажи и ответы клиентам", ids: ["p1", "employee", "honest", "p2", "p3", "p4", "p5", "p6", "p7"], img: "img/deck-cover.jpg" },
+  { id: "bonus", t1: "Бонусы", t2: "песня и жизнь", text: "Своя песня за 5 минут и ИИ для дома, здоровья и отдыха", ids: ["song", "life"], img: "img/avatar-poster.jpg" },
+];
 const MAIN = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"];
 
-let C = null;        // content.json
-let done = new Set(); // выполненные практики
-let ME = null;       // баллы и приглашения из бота
-let cur = null;      // открытая практика
+let C = null, ME = null, cur = null, curCourse = null;
+let done = new Set(), fav = new Set(), hist = []; // hist: [{id, at}]
 
-// ---------- хранение прогресса: облако Telegram, а без него — браузер ----------
-const KEY = "praktikum_done";
-function loadDone() {
+// ---------- хранение: облако Telegram, а без него браузер ----------
+const cloud = () => inTg && tg.CloudStorage && tg.isVersionAtLeast?.("6.9");
+function loadKey(key, def) {
   return new Promise((resolve) => {
-    const local = () => { try { resolve(JSON.parse(localStorage.getItem(KEY)) || []); } catch { resolve([]); } };
-    if (inTg && tg.CloudStorage && tg.isVersionAtLeast?.("6.9")) tg.CloudStorage.getItem(KEY, (err, v) => { if (err || !v) return local(); try { resolve(JSON.parse(v)); } catch { local(); } });
+    const local = () => { try { resolve(JSON.parse(localStorage.getItem(key)) ?? def); } catch { resolve(def); } };
+    if (cloud()) tg.CloudStorage.getItem(key, (err, v) => { if (err || !v) return local(); try { resolve(JSON.parse(v)); } catch { local(); } });
     else local();
   });
 }
-function saveDone() {
-  const v = JSON.stringify([...done]);
-  try { localStorage.setItem(KEY, v); } catch {}
-  try { if (inTg && tg.CloudStorage && tg.isVersionAtLeast?.("6.9")) tg.CloudStorage.setItem(KEY, v); } catch {}
+function saveKey(key, val) {
+  const v = JSON.stringify(val);
+  try { localStorage.setItem(key, v); } catch {}
+  try { if (cloud()) tg.CloudStorage.setItem(key, v); } catch {}
 }
+const saveDone = () => saveKey("praktikum_done", [...done]);
+const saveFav = () => saveKey("praktikum_fav", [...fav]);
+const saveHist = () => saveKey("praktikum_hist", hist.slice(0, 40));
 
 // ---------- мелочи ----------
 function haptic(type = "success") { try { tg?.HapticFeedback?.notificationOccurred(type); } catch {} }
@@ -264,16 +238,7 @@ function tap() { try { tg?.HapticFeedback?.impactOccurred("light"); } catch {} }
 function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2400); }
 function openExt(url) { if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank"); }
 function openTgLink(url) { if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank"); }
-function openBot(payload) {
-  const url = `https://t.me/${C.botUsername}?start=${payload}`;
-  if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 300); } else window.open(url, "_blank");
-}
-// ChatGPT в приложении на телефоне.
-// Android: отдаём Telegram ссылку intent:// на пакет ChatGPT через window.open — Telegram передаёт её системе,
-// и та сразу запускает приложение (без браузера). Если через секунду мы всё ещё на экране —
-// приложение не открылось, тогда открываем страницу /gpt с большой кнопкой.
-// iPhone: ссылка chatgpt.com уходит в браузер из настроек Telegram (часто Opera или встроенный) и открывает сайт.
-// Надёжно — страница ChatGPT в App Store: её всегда открывает сам App Store, а там у установленного приложения кнопка «Открыть».
+function openBot(payload) { const url = `https://t.me/${C.botUsername}?start=${payload}`; if (tg?.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => tg.close(), 300); } else window.open(url, "_blank"); }
 const GPT_INTENT = "intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.openai.chatgpt") + ";end";
 const GPT_APPSTORE = "https://apps.apple.com/app/chatgpt/id6448311069";
 function openGPT() {
@@ -284,244 +249,284 @@ function openGPT() {
   if (!tg?.openLink) return window.open("https://chatgpt.com/", "_blank");
   if (ios) { toast("Откроется App Store — нажмите там «Открыть»"); return setTimeout(() => tg.openLink(GPT_APPSTORE), 700); }
   if (!android) return tg.openLink("https://chatgpt.com/");
-  let left = false;
-  const onHide = () => { if (document.hidden) left = true; };
+  let left = false; const onHide = () => { if (document.hidden) left = true; };
   document.addEventListener("visibilitychange", onHide);
   try { window.open(GPT_INTENT, "_blank"); } catch {}
-  setTimeout(() => {
-    document.removeEventListener("visibilitychange", onHide);
-    if (!left && !document.hidden) tg.openLink(C.chatgptUrl);
-  }, 1200);
+  setTimeout(() => { document.removeEventListener("visibilitychange", onHide); if (!left && !document.hidden) tg.openLink(C.chatgptUrl); }, 1200);
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
-  const ta = document.createElement("textarea");
-  ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
   document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-  let ok = false; try { ok = document.execCommand("copy"); } catch {}
-  ta.remove(); return ok;
+  let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove(); return ok;
 }
 
-// ---------- конфетти и всплывашка ----------
-const fx = $("fx"), g = fx.getContext("2d");
-let parts = [];
+// ---------- конфетти ----------
+const fx = $("fx"), g = fx.getContext("2d"); let parts = [];
 function confetti(n = 90) {
   fx.width = innerWidth; fx.height = innerHeight;
-  const colors = ["#4DA3FF", "#F3C14B", "#3DDC97", "#FFFFFF", "#9B6BFF"];
+  const colors = ["#F3C14B", "#FFDF8A", "#3DDC97", "#FFFFFF"];
   for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * .42, vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4, s: 4 + Math.random() * 5, r: Math.random() * 6, c: colors[i % colors.length], life: 90 + Math.random() * 40 });
   if (parts.length === n) requestAnimationFrame(frame);
 }
 function frame() {
-  g.clearRect(0, 0, fx.width, fx.height);
-  parts = parts.filter((p) => p.life-- > 0);
+  g.clearRect(0, 0, fx.width, fx.height); parts = parts.filter((p) => p.life-- > 0);
   for (const p of parts) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .15; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }
   if (parts.length) requestAnimationFrame(frame); else g.clearRect(0, 0, fx.width, fx.height);
 }
-function celebrate(big, small) {
-  $("popVal").textContent = big; $("popTxt").textContent = small;
-  $("pop").classList.add("on"); haptic(); confetti();
-  setTimeout(() => $("pop").classList.remove("on"), 1600);
-}
+function celebrate(big, small) { $("popVal").textContent = big; $("popTxt").textContent = small; $("pop").classList.add("on"); haptic(); confetti(); setTimeout(() => $("pop").classList.remove("on"), 1600); }
+
+// ---------- доступ и названия ----------
+const byId = (id) => C.practices.find((p) => p.id === id);
+const locked = () => Boolean(ME && !ME.demo && !ME.error && ME.access === false);
+const titleOf = (p) => (p.id === "life" ? "ИИ для жизни" : p.id === "song" ? "Песня за 5 минут" : p.title);
+const timeOf = (p) => (p.eyebrow.split("·")[1] || "").trim();
+const thumb = (id) => (["p1", "p2", "p3", "p4", "p5", "p6", "p7", "employee", "life"].includes(id) ? `img/${id}.jpg` : "img/serial-poster.jpg");
 
 // ---------- вкладки ----------
 function showTab(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
-  document.querySelectorAll(".tabb").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   scrollTo(0, 0);
+  if (name === "lib") renderLib();
 }
 
-// ---------- список практик ----------
-const byId = (id) => C.practices.find((p) => p.id === id);
-// доступ решает бот; вне Telegram (демо) и пока данные грузятся — не закрываем
-const locked = () => Boolean(ME && !ME.demo && !ME.error && ME.access === false);
-const numOf = (p) => (MAIN.includes(p.id) ? String(MAIN.indexOf(p.id) + 1) : p.id === "employee" ? "1+" : p.id === "honest" ? "1++" : "🎁");
-const timeOf = (p) => (p.eyebrow.split("·")[1] || "").trim();
-function renderList() {
-  const n = MAIN.filter((id) => done.has(id)).length;
-  $("ringTxt").textContent = `${n}/7`;
-  $("ringArc").style.strokeDashoffset = 182.2 * (1 - n / 7);
-  $("progTitle").textContent = n === 7 ? "Все 7 практик пройдены 🎉" : n ? `Пройдено ${n} из 7` : "7 практик";
-  $("progHint").textContent = n === 7 ? "Промпты остаются здесь — возвращайтесь в любое время" : "Делайте по порядку: каждая следующая опирается на предыдущую";
-  $("progBox").style.display = locked() ? "none" : "";
-  if (locked()) {
-    const paid = ME.status === "paid";
-    $("list").innerHTML = `<div class="lock">
-      <div class="lock-ic">🔒</div>
-      <b>${paid ? "Практики откроются в начале практикума" : "Практики открываются участникам практикума"}</b>
-      <p>${ME.nextEvent ? `Ближайшая встреча: <b>${esc(ME.nextEvent)}</b>.<br>` : ""}${paid ? "Вы записаны — в момент начала встречи всё откроется само, бот пришлёт уведомление." : "Офлайн в Костанае — 5 000 ₸, онлайн — тоже 5 000 ₸: все 7 практик откроются здесь сразу после оплаты и останутся у вас навсегда. Первая практика — бесплатно, в боте."}</p>
-      ${paid ? "" : `<button class="btn btn-gold btn-wide" data-bot="app">Записаться на практикум</button>`}
-    </div>
-    ${C.practices.filter((p) => p.id !== "employee" && p.id !== "honest").map((p) => `<div class="pr locked"><span class="n">${numOf(p)}</span><span class="grow"><b>${esc(p.id === "life" ? "Бонус: ИИ для жизни" : p.id === "song" ? "Бонус: песня за 5 минут" : p.title)}</b><span>🔒 откроется на практикуме</span></span></div>`).join("")}`;
-    return;
-  }
+// ---------- главная ----------
+function renderHome() {
   const next = C.practices.find((p) => MAIN.includes(p.id) && !done.has(p.id));
-  $("list").innerHTML = C.practices.map((p) => {
-    const cls = ["pr", done.has(p.id) && "done", next?.id === p.id && "next", (p.id === "employee" || p.id === "honest") && "sub", (p.id === "life" || p.id === "song") && "bonus"].filter(Boolean).join(" ");
-    const title = p.id === "life" ? "Бонус: ИИ для жизни" : p.id === "song" ? "Бонус: песня за 5 минут" : p.title;
-    const meta = p.id === "life" ? "Промпты для дома, здоровья и отдыха" : p.id === "song" ? "Своя песня в Suno: маме, другу, бизнесу" : p.id === "employee" ? "Продолжение практики 1" : p.id === "honest" ? "Чтобы ИИ не льстил и не врал" : `${timeOf(p)}${p.prompts.length > 1 ? ` · ${p.prompts.length} промпта` : ""}`;
-    return `<button class="${cls}" data-open="${p.id}"><span class="n">${done.has(p.id) ? "✓" : numOf(p)}</span><span class="grow"><b>${esc(title)}</b><span>${esc(meta)}</span></span><span class="go">›</span></button>`;
+  const n = MAIN.filter((id) => done.has(id)).length;
+  if (locked()) {
+    $("heroTitle").innerHTML = "Практики открываются<br>участникам";
+    $("heroBtnTxt").textContent = ME.status === "paid" ? "Откроются в начале встречи" : "Записаться на практикум";
+  } else if (n === 7) {
+    $("heroTitle").innerHTML = "Все 7 практик<br>пройдены 🎉";
+    $("heroBtnTxt").textContent = "Хочу на обучение";
+  } else {
+    $("heroTitle").innerHTML = n ? `Продолжай:<br>${n} из 7 готово` : "Собери своего<br>ИИ-помощника";
+    $("heroBtnTxt").textContent = next ? `${next.eyebrow.split("·")[0].trim()}: ${titleOf(next)}` : "Открыть практики";
+  }
+  $("courses").innerHTML = COURSES.map((c) => {
+    const k = c.ids.filter((id) => done.has(id)).length;
+    return `<div class="course ${locked() ? "locked" : ""}">
+      <div class="bg" style="background-image:url('${c.img}')"></div>
+      <div class="in">
+        <div class="h">${esc(c.t1)}<span>${esc(c.t2)}</span></div>
+        <p>${esc(c.text)}</p>
+        <div class="row"><span class="pill ${k === c.ids.length ? "done" : ""}">${k} ИЗ ${c.ids.length}</span>
+        <button class="start" data-course="${c.id}"><span>${locked() ? "🔒 Закрыто" : k ? "Продолжить" : "Начать путь"}</span><span>→</span></button></div>
+      </div></div>`;
   }).join("");
+  $("folders").innerHTML = [
+    { id: "prompts", t: "База промптов", img: "img/deck-laptop.jpg" },
+    { id: "people", t: "Отзывы", img: "img/aida-poster.jpg" },
+    { id: "course", t: "Обучение", img: "img/deck-about.jpg" },
+    { id: "channel", t: "Канал", img: "img/serial-poster.jpg" },
+  ].map((f) => `<button class="folder" data-folder="${f.id}"><div class="box"><div class="pic" style="background-image:url('${f.img}')"></div><b>${esc(f.t)}</b></div></button>`).join("");
 }
 
-// ---------- экран практики ----------
+// ---------- список уроков курса ----------
+function openCourse(id) {
+  if (locked()) return openBot("app");
+  const c = COURSES.find((x) => x.id === id); curCourse = id; tap();
+  const k = c.ids.filter((x) => done.has(x)).length;
+  $("pageBody").innerHTML = `
+    <button class="back" data-close>‹ Назад</button>
+    <h1 class="h ttl">${esc(c.t1)} <span class="gold">${esc(c.t2)}</span></h1>
+    <p class="sub">Пройдено ${k} из ${c.ids.length}</p>
+    <div class="bar"><i style="width:${(k / c.ids.length) * 100}%"></i></div>
+    ${c.ids.map((pid) => { const p = byId(pid); if (!p) return ""; return `<button class="les" data-open="${p.id}"><span class="th ${done.has(p.id) ? "ok" : ""}" style="background-image:url('${thumb(p.id)}')"></span><span><small>${esc(p.eyebrow)}</small><b>${esc(titleOf(p))}</b></span></button>`; }).join("")}`;
+  openPage();
+}
+function openPage() { $("page").scrollTop = 0; $("page").classList.add("on"); try { tg?.BackButton?.show(); } catch {} }
+function closePage() { const v = $("pageBody").querySelector("video"); if (v) v.pause(); $("page").classList.remove("on"); cur = null; renderHome(); try { tg?.BackButton?.hide(); } catch {} }
+
+// ---------- урок с видео внутри ----------
+function videoBlock(p) {
+  if (p.botButton) return "";
+  if (!C.videos?.includes(p.id)) return `<div class="player"><div class="ph">Видео к этой практике скоро появится.<br>Инструкция и промпты уже здесь 👇</div></div>`;
+  if (ME?.demo) return `<div class="player"><video controls playsinline preload="metadata" poster="${thumb(p.id)}" src="${C.apiUrl}/media/${p.id}.mp4?t=demo"></video></div>`;
+  if (!ME?.mediaToken) return `<div class="player"><div class="ph">Видео откроется после записи на практикум</div></div>`;
+  return `<div class="player"><video controls playsinline preload="metadata" poster="${thumb(p.id)}" src="${C.apiUrl}/media/${p.id}.mp4?t=${encodeURIComponent(ME.mediaToken)}"></video></div>`;
+}
 function openPractice(id) {
   const p = byId(id); if (!p || locked()) return;
   cur = id; tap();
+  hist = [{ id, at: Date.now() }, ...hist.filter((h) => h.id !== id)]; saveHist();
+  const c = COURSES.find((x) => x.ids.includes(id));
   $("pageBody").innerHTML = `
-    <button class="back" id="backBtn">‹ Все практики</button>
+    <button class="back" data-course="${c?.id ?? "main"}">‹ ${esc(c ? c.t1 : "Назад")}</button>
+    ${videoBlock(p)}
     <div class="eyebrow">${esc(p.eyebrow)}</div>
-    <h1 class="h title">${esc(p.title)}</h1>
+    <h1 class="h lt">${esc(titleOf(p))}</h1>
     <p class="intro">${esc(p.intro)}</p>
-    ${p.botButton ? `<button class="btn btn-gold" data-bot="music" style="width:100%;margin:0 0 14px">${esc(p.botButton)}</button>` : `<button class="btn btn-blue" data-video="${esc(p.id)}" style="width:100%;margin:0 0 14px">🎬 Смотреть видео</button>`}
+    ${p.botButton ? `<button class="btn btn-gold btn-wide" data-bot="music" style="margin:0 0 14px">${esc(p.botButton)}</button>` : ""}
     ${p.steps.length ? `<ol class="steps">${p.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}
-    ${p.prompts.map((pr, i) => `
-      <div class="prompt" id="pr${i}">
-        <div class="prompt-label">${esc(pr.label)}</div>
-        <div class="prompt-text">${esc(pr.text)}</div>
-        <div class="prompt-actions">
-          <button class="btn btn-blue btn-copy" data-copy="${i}">📋 Скопировать</button>
-          <button class="btn btn-soft" data-more="${i}">Весь текст</button>
-        </div>
-      </div>`).join("")}
-    ${p.tip ? `<div class="tip"><span>💡</span><span>${esc(p.tip)}</span></div>` : ""}`;
-  $("doneBtn").textContent = done.has(id) ? "Дальше ›" : "✓ Готово";
-  $("doneBtn").className = "btn " + (done.has(id) ? "btn-soft" : "btn-blue");
-  $("page").scrollTop = 0;
-  $("page").classList.add("on"); $("dock").classList.add("on");
-  if (tg?.BackButton) { tg.BackButton.show(); }
-}
-function closePractice() {
-  $("page").classList.remove("on"); $("dock").classList.remove("on");
-  cur = null; renderList();
-  try { tg?.BackButton?.hide(); } catch {}
+    ${p.prompts.map((pr, i) => `<div class="prompt" id="pr${i}"><div class="prompt-label">${esc(pr.label)}</div><div class="prompt-text">${esc(pr.text)}</div>
+      <div class="prompt-actions"><button class="btn btn-gold" data-copy="${i}">📋 Скопировать</button><button class="btn btn-soft" data-more="${i}">Весь текст</button></div></div>`).join("")}
+    ${p.tip ? `<div class="tip"><span>💡</span><span>${esc(p.tip)}</span></div>` : ""}
+    <div class="lesson-acts">
+      <button class="star ${fav.has(id) ? "on" : ""}" data-fav="${id}">${fav.has(id) ? "★" : "☆"}</button>
+      <button class="btn btn-soft" data-gpt>💬 ChatGPT</button>
+      <button class="btn ${done.has(id) ? "btn-soft" : "btn-gold"}" data-done="${id}">${done.has(id) ? "Дальше ›" : "✓ Пройдено"}</button>
+    </div>`;
+  openPage();
 }
 function nextAfter(id) {
-  const i = C.practices.findIndex((p) => p.id === id);
-  return C.practices.slice(i + 1).find((p) => !done.has(p.id)) || null;
+  const c = COURSES.find((x) => x.ids.includes(id)); if (!c) return null;
+  const i = c.ids.indexOf(id);
+  return c.ids.slice(i + 1).find((x) => !done.has(x)) ?? null;
 }
-function finishCurrent() {
-  const id = cur;
-  const wasDone = done.has(id);
-  if (!wasDone) {
+function finish(id) {
+  const was = done.has(id);
+  if (!was) {
     done.add(id); saveDone();
     const n = MAIN.filter((x) => done.has(x)).length;
-    if (MAIN.includes(id) && n === 7) celebrate("7/7", "Все практики пройдены!");
-    else celebrate("✓", MAIN.includes(id) ? `Практика ${numOf(byId(id))} готова` : "Готово!");
+    if (MAIN.includes(id) && n === 7) celebrate("7/7", "Все практики пройдены!"); else celebrate("✓", "Урок пройден");
   }
   const nx = nextAfter(id);
-  setTimeout(() => (nx ? openPractice(nx.id) : closePractice()), wasDone ? 0 : 900);
+  setTimeout(() => (nx ? openPractice(nx) : openCourse(COURSES.find((x) => x.ids.includes(id))?.id ?? "main")), was ? 0 : 900);
 }
 
-$("pageBody").addEventListener("click", async (e) => {
-  if (e.target.closest("#backBtn")) return closePractice();
-  const v = e.target.closest("[data-video]");
-  if (v) return openBot("video_" + v.dataset.video);
-  const c = e.target.closest("[data-copy]");
-  if (c) {
-    const pr = byId(cur).prompts[+c.dataset.copy];
-    if (await copyText(pr.text)) {
-      haptic(); c.textContent = "✓ Скопировано"; c.classList.replace("btn-blue", "btn-green");
-      toast("Промпт скопирован — откройте ChatGPT и вставьте");
-      setTimeout(() => { c.textContent = "📋 Скопировать"; c.classList.replace("btn-green", "btn-blue"); }, 2200);
-    } else { haptic("error"); toast("Не получилось скопировать — нажмите «Весь текст» и выделите вручную"); }
-    return;
+// ---------- библиотека ----------
+let libTab = "hist";
+function renderLib() {
+  $("favN").textContent = fav.size; $("doneN").textContent = done.size;
+  document.querySelectorAll("#libTabs button").forEach((b) => b.classList.toggle("on", b.dataset.lib === libTab));
+  const row = (id, small) => { const p = byId(id); return p ? `<button class="les" data-open="${id}"><span class="th ${done.has(id) ? "ok" : ""}" style="background-image:url('${thumb(id)}')"></span><span><small>${esc(small)}</small><b>${esc(titleOf(p))}</b></span></button>` : ""; };
+  if (libTab === "hist") {
+    if (!hist.length) return ($("lib").innerHTML = `<div class="empty">Здесь появятся уроки, которые вы открывали</div>`);
+    let last = ""; $("lib").innerHTML = `<div class="timeline">${hist.map((h) => { const d = new Date(h.at); const day = d.toLocaleDateString("ru-RU"); const head = day !== last ? `<div class="day">${day}</div>` : ""; last = day; return head + row(h.id, d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })); }).join("")}</div>`;
+  } else {
+    const ids = [...(libTab === "fav" ? fav : done)];
+    $("lib").innerHTML = ids.length ? ids.map((id) => row(id, byId(id)?.eyebrow ?? "")).join("") : `<div class="empty">${libTab === "fav" ? "Нажмите ☆ в уроке, чтобы сохранить его сюда" : "Пройденные уроки появятся здесь"}</div>`;
   }
-  const m = e.target.closest("[data-more]");
-  if (m) { const box = $("pr" + m.dataset.more); box.classList.toggle("open"); m.textContent = box.classList.contains("open") ? "Свернуть" : "Весь текст"; }
-});
-$("doneBtn").addEventListener("click", finishCurrent);
-tg?.BackButton?.onClick(closePractice);
+}
 
-// ---------- баллы ----------
+// ---------- участники (одобренные отзывы) ----------
+async function loadPeople() {
+  try {
+    const list = await fetch(`${C.apiUrl}/reviews`).then((r) => r.json());
+    $("people").innerHTML = list.length ? list.map((r) => `<div class="person"><b>${esc(r.name || "Участник")}</b>${r.niche ? `<span class="tag">${esc(r.niche)}</span>` : ""}<p>${esc(r.text)}</p></div>`).join("")
+      : `<div class="empty">Отзывы участников скоро появятся здесь.<br>После встречи оставьте свой — бот начислит баллы.</div>`;
+  } catch { $("people").innerHTML = `<div class="empty">Не удалось загрузить. Проверьте интернет.</div>`; }
+}
+
+// ---------- чаты ----------
+function renderChats() {
+  const rows = [
+    { ic: "📰", t: "Канал практикума", s: "Новости ИИ и инструменты каждый день", act: `data-tglink="${esc(C.channelUrl)}"` },
+    { ic: "🤖", t: "Бот практикума", s: "Запись, оплата, видео, музыка", act: `data-bot="menu"` },
+    { ic: "💬", t: "Группа практикума в WhatsApp", s: "Вопросы и общение с участниками", act: C.waGroup ? `data-ext-url="${esc(C.waGroup)}"` : `data-bot="menu"` },
+    { ic: "📞", t: "Вопрос Валерию", s: "WhatsApp · 8 747 169 93 50", act: `data-ext-url="https://wa.me/${C.whatsapp}?text=${encodeURIComponent("Здравствуйте! У меня вопрос по ИИ-практикуму.")}"` },
+    { ic: "🎓", t: "Обучение «ИИ-автоматизация бизнеса»", s: "Группа до 5–6 человек", act: `data-bot="lead"` },
+  ];
+  $("chats").innerHTML = rows.map((r) => `<button class="row-link" ${r.act}><span class="ic">${r.ic}</span><span class="grow">${esc(r.t)}<small>${esc(r.s)}</small></span><span class="arr">↗</span></button>`).join("");
+}
+
+// ---------- бонусы ----------
 async function loadMe() {
   if (!inTg) {
-    ME = { demo: true, name: null, points: 3000, log: [{ label: "заполнили анкету", amount: 1000 }, { label: "подписались на канал", amount: 1000 }, { label: "записались на практикум", amount: 1000 }], todo: [{ label: "пройти ИИ-разбор бизнеса", amount: 1000 }, { label: "оставить отзыв после встречи", amount: 2000 }], refBonus: 5000, course: { base: 250000, price: 150000, discount: 3000, final: 147000, max: 30000 }, refLink: `https://t.me/${C.botUsername}?start=ref_demo`, invited: 0, invitedPaid: 0, nextEvent: "Суббота, 24 октября, 11:00 · A-LIFE, Аль-Фараби 128" };
+    ME = { demo: true, name: null, access: true, points: 3000, log: [{ label: "заполнили анкету", amount: 1000 }], todo: [{ label: "оставить отзыв после встречи", amount: 2000 }], refBonus: 5000, course: { base: 250000, price: 150000, discount: 3000, final: 147000, max: 30000 }, refLink: `https://t.me/${C.botUsername}?start=ref_demo`, invited: 0, invitedPaid: 0, nextEvent: "Пятница, 11 декабря, 18:00 · A-LIFE" };
     return renderMe();
   }
   try {
     const r = await fetch(`${C.apiUrl}/api/me?p=${encodeURIComponent(tg.platform || "")}&v=${encodeURIComponent(tg.version || "")}`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error || "Ошибка");
-    ME = data;
-  } catch (e) {
-    ME = { error: e.message };
-  }
+    const data = await r.json(); if (!r.ok) throw new Error(data.error || "Ошибка"); ME = data;
+  } catch (e) { ME = { error: e.message }; }
   renderMe();
 }
 function renderMe() {
-  if (ME.error) {
-    $("ptsVal").textContent = "—";
-    $("pointsBody").innerHTML = `<div class="card">Не удалось загрузить баллы. Проверьте интернет и откройте приложение ещё раз.<br><br><button class="btn btn-soft btn-wide" id="retry">Повторить</button></div>`;
-    $("retry").onclick = () => { $("pointsBody").innerHTML = '<div class="skel"></div>'; loadMe(); };
-    return;
-  }
-  if (ME.name) $("meName").textContent = ME.name.split(" ")[0];
-  $("ptsVal").textContent = fmt(ME.points);
-  $("demoNote").hidden = !ME.demo;
-  // новые баллы с прошлого раза — показать праздник
+  if (ME.error) { $("bonus").innerHTML = `<div class="card">Не удалось загрузить баллы. Проверьте интернет и откройте приложение ещё раз.</div>`; return renderHome(); }
+  if (ME.name) $("meName").textContent = ME.name;
+  $("meStatus").innerHTML = ME.access ? `Участник практикума<i>доступ навсегда</i>` : ME.status === "paid" ? "Записан на практикум" : `Гость<i>практики закрыты</i>`;
+  $("eventBox").innerHTML = ME.nextEvent ? `<div class="event" style="margin-top:14px"><small>Ближайшая встреча</small><b>${esc(ME.nextEvent)}</b></div>` : "";
   try {
     const last = Number(localStorage.getItem("praktikum_pts"));
-    if (!ME.demo && localStorage.getItem("praktikum_pts") !== null && ME.points > last) setTimeout(() => celebrate("+" + fmt(ME.points - last), "новые баллы 💎"), 600);
+    if (!ME.demo && localStorage.getItem("praktikum_pts") !== null && ME.points > last) setTimeout(() => celebrate("+" + fmt(ME.points - last), "новые баллы"), 600);
     if (!ME.demo) localStorage.setItem("praktikum_pts", String(ME.points));
   } catch {}
   const c = ME.course;
   const share = `https://t.me/share/url?url=${encodeURIComponent(ME.refLink)}&text=${encodeURIComponent("ИИ-практикум в Костанае: за 2 часа настраиваешь ИИ-помощника под свой бизнес. Записывайся по ссылке 👇")}`;
-  $("pointsBody").innerHTML = `
-    <div class="wallet">
-      <small>На счету</small>
-      <div class="big">${fmt(ME.points)}</div>
-      <p>Можно списать до ${fmt(c.max)} баллов на обучение</p>
-    </div>
-
-    <div class="label">Обучение для вас</div>
-    <div class="card price">
+  $("bonus").innerHTML = `
+    <small style="color:var(--muted)">Мои баллы</small>
+    <div class="big">${fmt(ME.points)}</div>
+    <p class="sub">Можно списать до ${fmt(c.max)} баллов на обучение</p>
+    <h2 class="h sec">Пригласить друга</h2>
+    <p class="sub" style="margin:0">За каждого друга, который придёт по вашей ссылке и оплатит участие — ${fmt(ME.refBonus)} баллов</p>
+    <div class="refbox"><span>${esc(ME.refLink)}</span><button id="copyRef">⧉</button></div>
+    <button class="btn btn-gold btn-wide" id="shareRef">↗ Отправить другу</button>
+    <div class="line" style="margin-top:12px"><span>Пришли по ссылке</span><b>${ME.invited}</b></div>
+    <div class="line"><span>Оплатили</span><b>${ME.invitedPaid}</b></div>
+    <h2 class="h sec">Обучение</h2>
+    <div class="card">
       <div class="line"><span>Обычная цена</span><s>${fmt(c.base)} ₸</s></div>
-      <div class="line"><span>Цена для участников</span><b>${fmt(c.price)} ₸</b></div>
-      <div class="line"><span>Ваши баллы</span><b style="color:var(--gold)">−${fmt(c.discount)} ₸</b></div>
-      <div class="line final"><span>К оплате</span><b>${fmt(c.final)} ₸</b></div>
-      <button class="btn btn-gold btn-wide" data-bot="lead" style="margin-top:6px">🎓 Хочу на обучение</button>
+      <div class="line"><span>Для участников</span><b>${fmt(c.price)} ₸</b></div>
+      <div class="line"><span>Ваши баллы</span><b class="gold">−${fmt(c.discount)} ₸</b></div>
+      <div class="line"><span><b>К оплате</b></span><b>${fmt(c.final)} ₸</b></div>
+      <button class="btn btn-gold btn-wide" data-bot="lead" style="margin-top:10px">🎓 Хочу на обучение</button>
     </div>
-
-    <div class="label">Пригласите друга · +${fmt(ME.refBonus)}</div>
-    <div class="invite">
-      <b>За каждого друга, который придёт по вашей ссылке и оплатит участие — ${fmt(ME.refBonus)} баллов</b>
-      <p>Ваша ссылка:<br><span style="color:var(--text);word-break:break-all">${esc(ME.refLink)}</span></p>
-      <div class="row">
-        <button class="btn btn-blue grow" id="shareRef">↗ Отправить другу</button>
-        <button class="btn btn-soft" id="copyRef">📋</button>
-      </div>
-      <div class="stat"><div><b>${ME.invited}</b>пришли</div><div><b>${ME.invitedPaid}</b>оплатили</div></div>
-    </div>
-
-    ${ME.todo.length ? `<div class="label">Как получить ещё</div>${ME.todo.map((t) => `<div class="todo"><span>${esc(t.label[0].toUpperCase() + t.label.slice(1))}</span><b>+${fmt(t.amount)}</b></div>`).join("")}` : ""}
-
-    ${ME.log.length ? `<div class="label">История</div><div class="card" style="padding:4px 16px">${ME.log.map((l) => `<div class="log"><span>${esc(l.label[0].toUpperCase() + l.label.slice(1))}${l.at ? `<small>${new Date(l.at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}</small>` : ""}</span><b>+${fmt(l.amount)}</b></div>`).join("")}</div>` : ""}`;
+    ${ME.todo.length ? `<h2 class="h sec">Как получить ещё</h2>${ME.todo.map((t) => `<div class="line"><span>${esc(t.label[0].toUpperCase() + t.label.slice(1))}</span><b class="gold">+${fmt(t.amount)}</b></div>`).join("")}` : ""}
+    ${ME.log.length ? `<h2 class="h sec">История баллов</h2>${ME.log.map((l) => `<div class="line"><span>${esc(l.label[0].toUpperCase() + l.label.slice(1))}</span><b>+${fmt(l.amount)}</b></div>`).join("")}` : ""}`;
   $("shareRef").onclick = () => { tap(); openTgLink(share); };
   $("copyRef").onclick = async () => { if (await copyText(ME.refLink)) { haptic(); toast("Ссылка скопирована"); } };
-  $("eventBox").innerHTML = ME.nextEvent ? `<div class="event"><small>Следующая встреча</small><b>${esc(ME.nextEvent)}</b></div>` : "";
-  renderList();
+  renderHome();
 }
 
-// ---------- общие клики ----------
-document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab]"); if (t) { tap(); return showTab(t.dataset.tab); }
-  const o = e.target.closest("[data-open]"); if (o) return openPractice(o.dataset.open);
-  if (e.target.closest("[data-gpt]")) return openGPT();
-  const b = e.target.closest("[data-bot]"); if (b) { tap(); return openBot(b.dataset.bot); }
-  const x = e.target.closest("a[data-ext]"); if (x) { e.preventDefault(); tap(); return openExt(x.href); }
+// ---------- клики ----------
+document.addEventListener("click", async (e) => {
+  const q = (s) => e.target.closest(s);
+  let t;
+  if ((t = q("[data-tab]"))) { tap(); return showTab(t.dataset.tab); }
+  if (q("[data-close]")) return closePage();
+  if ((t = q("[data-course]"))) return openCourse(t.dataset.course);
+  if ((t = q("[data-open]"))) return openPractice(t.dataset.open);
+  if ((t = q("[data-done]"))) return finish(t.dataset.done);
+  if ((t = q("[data-fav]"))) { const id = t.dataset.fav; fav.has(id) ? fav.delete(id) : fav.add(id); saveFav(); haptic(); t.classList.toggle("on"); t.textContent = fav.has(id) ? "★" : "☆"; toast(fav.has(id) ? "Добавлено в избранное" : "Убрано из избранного"); return; }
+  if ((t = q("[data-lib]"))) { libTab = t.dataset.lib; return renderLib(); }
+  if ((t = q("[data-folder]"))) {
+    tap(); const f = t.dataset.folder;
+    if (f === "people") return showTab("people");
+    if (f === "course") return openBot("lead");
+    if (f === "channel") return openTgLink(C.channelUrl);
+    if (f === "prompts") return openPrompts();
+  }
+  if (q("#heroBtn")) {
+    if (locked()) return ME.status === "paid" ? toast("Практики откроются в начале встречи") : openBot("app");
+    const next = C.practices.find((p) => MAIN.includes(p.id) && !done.has(p.id));
+    return next ? openPractice(next.id) : openBot("lead");
+  }
+  if (q("[data-gpt]")) return openGPT();
+  if ((t = q("[data-bot]"))) { tap(); return openBot(t.dataset.bot); }
+  if ((t = q("[data-tglink]"))) { tap(); return openTgLink(t.dataset.tglink); }
+  if ((t = q("[data-ext-url]"))) { tap(); return openExt(t.dataset.extUrl); }
+  if ((t = q("[data-copy]"))) {
+    const pr = byId(cur).prompts[+t.dataset.copy];
+    if (await copyText(pr.text)) { haptic(); t.textContent = "✓ Скопировано"; t.classList.replace("btn-gold", "btn-green"); toast("Промпт скопирован — откройте ChatGPT и вставьте"); setTimeout(() => { t.textContent = "📋 Скопировать"; t.classList.replace("btn-green", "btn-gold"); }, 2200); }
+    else { haptic("error"); toast("Не получилось скопировать — нажмите «Весь текст» и выделите вручную"); }
+    return;
+  }
+  if ((t = q("[data-more]"))) { const box = $("pr" + t.dataset.more); box.classList.toggle("open"); t.textContent = box.classList.contains("open") ? "Свернуть" : "Весь текст"; }
 });
+tg?.BackButton?.onClick(() => (cur ? openCourse(COURSES.find((x) => x.ids.includes(cur))?.id ?? "main") : closePage()));
+
+// база промптов: все промпты всех практик одним списком
+function openPrompts() {
+  if (locked()) return openBot("app");
+  $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><h1 class="h ttl">База <span class="gold">промптов</span></h1><p class="sub">Все промпты практикума в одном месте</p>
+    ${C.practices.flatMap((p) => p.prompts.map((pr, i) => `<button class="row-link" data-open="${p.id}"><span class="ic">📋</span><span class="grow">${esc(pr.label)}<small>${esc(titleOf(p))}</small></span><span class="arr">›</span></button>`)).join("")}`;
+  openPage();
+}
 
 // ---------- старт ----------
 (async () => {
   C = await fetch("content.json", { cache: "no-cache" }).then((r) => r.json());
-  $("lnWa").href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent("Здравствуйте! У меня вопрос по ИИ-практикуму.")}`;
-  $("lnChannel").onclick = () => { tap(); openTgLink(C.channelUrl); };
   $("ver").textContent = `Версия ${APP_VERSION}${tg?.platform ? ` · ${tg.platform} · Telegram ${tg.version}` : ""}`;
   const u = tg?.initDataUnsafe?.user;
-  if (u?.first_name) $("meName").textContent = u.first_name;
-  done = new Set(await loadDone());
-  renderList();
-  loadMe();
+  if (u?.first_name) $("meName").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  if (u?.photo_url) $("ava").innerHTML = `<img src="${esc(u.photo_url)}" alt="">`;
+  else if (u?.first_name) $("ava").textContent = (u.first_name[0] + (u.last_name?.[0] ?? "")).toUpperCase();
+  done = new Set(await loadKey("praktikum_done", [])); fav = new Set(await loadKey("praktikum_fav", [])); hist = await loadKey("praktikum_hist", []);
+  renderHome(); renderChats(); loadPeople(); loadMe();
 })();
 </script>
 </body>
