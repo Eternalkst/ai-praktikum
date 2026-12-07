@@ -212,7 +212,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 13;
+const APP_VERSION = 14;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -634,7 +634,7 @@ function openLesson(id) {
   const alt = l.alt && STUDY.lessons[l.alt];
   $("pageBody").innerHTML = `
     <button class="back" data-study>‹ Обучение</button>
-    <div class="player"><div class="ph">Видео к этому уроку скоро появится.<br>Шаги и промпты уже здесь 👇</div></div>
+    ${l.video ? `<div class="player"><video controls playsinline preload="metadata" src="${cfile(l.video, "mp4")}"></video></div>` : `<div class="player"><div class="ph">Видео к этому уроку скоро появится.<br>Шаги и промпты уже здесь 👇</div></div>`}
     <div class="eyebrow">${s ? (s.bonus ? "Бонус" : `Занятие ${s.n}`) : ""} · ${l.mins} минут</div>
     <h1 class="h lt">${esc(l.title)}</h1>
     ${alt ? `<button class="btn btn-soft btn-wide" data-lesson="${alt.id}" style="margin:0 0 14px">Другой вариант: ${esc(alt.title)}</button>` : ""}
