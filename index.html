@@ -70,6 +70,14 @@
   .les .th::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 12px; display: grid; place-items: center; }
   .les .th.ok::after { content: "✓"; background: var(--green); }
   .les small { color: var(--muted); font-size: 12px; display: block; } .les b { display: block; line-height: 1.25; margin-top: 2px; }
+  .stp { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 0 0 12px; line-height: 1.5; }
+  .stp code { background: #222; padding: 1px 6px; border-radius: 6px; color: var(--gold); font-size: .92em; word-break: break-word; }
+  .stp a { color: var(--gold); }
+  .shot { width: 100%; border-radius: 12px; margin-top: 10px; display: block; border: 1px solid var(--line); }
+  .sess { margin: 24px 0 4px; } .sess b { display: block; font-size: 18px; margin: 2px 0; } .sess small { color: var(--muted); font-size: 12px; display: block; }
+  .les .th.num { width: 56px; height: 56px; display: grid; place-items: center; font-weight: 800; color: var(--gold); font-size: 20px; background: var(--card-2); }
+  .les .th.num::after { display: none; } .les .th.num.ok { background: var(--green); color: var(--ink); }
+  .hw { margin: 8px 0 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 14px; color: #E9E4D8; } .hw summary { cursor: pointer; color: var(--gold); font-weight: 700; } .hw div { margin-top: 8px; line-height: 1.5; }
   .les.lock { opacity: .45; } .les.lock .th::after { content: "🔒"; background: #333; }
 
   /* урок */
@@ -195,7 +203,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 10;
+const APP_VERSION = 11;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -315,13 +323,22 @@ function renderHome() {
         <div class="row"><span class="pill ${k === c.ids.length ? "done" : ""}">${k} ИЗ ${c.ids.length}</span>
         <button class="start" data-course="${c.id}"><span>${locked() ? "🔒 Закрыто" : k ? "Продолжить" : "Начать путь"}</span><span>→</span></button></div>
       </div></div>`;
-  }).join("");
+  }).join("") + studyCard();
   $("folders").innerHTML = [
     { id: "prompts", t: "База промптов", img: "img/deck-laptop.jpg" },
     { id: "people", t: "Отзывы", img: "img/aida-poster.jpg" },
     { id: "course", t: "Обучение", img: "img/deck-about.jpg" },
     { id: "channel", t: "Канал", img: "img/serial-poster.jpg" },
   ].map((f) => `<button class="folder" data-folder="${f.id}"><div class="box"><div class="pic" style="background-image:url('${f.img}')"></div><b>${esc(f.t)}</b></div></button>`).join("");
+}
+
+function studyCard() {
+  const open = studyOpen();
+  return `<div class="course"><div class="bg" style="background-image:url('img/deck-about.jpg')"></div><div class="in">
+    <div class="h">Обучение<span>автоматизация бизнеса</span></div>
+    <p>9 занятий с Claude: контент-завод или ИИ-продавец. Уроки, промпты и файлы</p>
+    <div class="row"><span class="pill">${open ? "ОТКРЫТО" : "ПО ЗАПИСИ"}</span>
+    <button class="start" data-course="study"><span>${open ? "Открыть" : "🔒 Хочу на обучение"}</span><span>→</span></button></div></div></div>`;
 }
 
 // ---------- список уроков курса ----------
@@ -338,7 +355,7 @@ function openCourse(id) {
   openPage();
 }
 function openPage() { $("page").scrollTop = 0; $("page").classList.add("on"); try { tg?.BackButton?.show(); } catch {} }
-function closePage() { const v = $("pageBody").querySelector("video"); if (v) v.pause(); $("page").classList.remove("on"); cur = null; renderHome(); try { tg?.BackButton?.hide(); } catch {} }
+function closePage() { curLesson = null; const v = $("pageBody").querySelector("video"); if (v) v.pause(); $("page").classList.remove("on"); cur = null; renderHome(); try { tg?.BackButton?.hide(); } catch {} }
 
 // ---------- урок с видео внутри ----------
 function videoBlock(p) {
@@ -478,15 +495,26 @@ document.addEventListener("click", async (e) => {
   let t;
   if ((t = q("[data-tab]"))) { tap(); return showTab(t.dataset.tab); }
   if (q("[data-close]")) return closePage();
-  if ((t = q("[data-course]"))) return openCourse(t.dataset.course);
-  if ((t = q("[data-open]"))) return openPractice(t.dataset.open);
+  if ((t = q("[data-course]"))) return t.dataset.course === "study" ? openStudy() : openCourse(t.dataset.course);
+  if ((t = q("[data-open]"))) return t.dataset.open.startsWith("L:") ? (STUDY ? openLesson(t.dataset.open.slice(2)) : openStudy()) : openPractice(t.dataset.open);
+  if (q("[data-study]")) return openStudy();
+  if ((t = q("[data-track]"))) { track = t.dataset.track; saveKey("study_track", track); return openStudy(); }
+  if ((t = q("[data-lesson]"))) return openLesson(t.dataset.lesson);
+  if ((t = q("[data-ldone]"))) return finishLesson(t.dataset.ldone);
+  if ((t = q("[data-kit]"))) return sendKit(t);
+  if ((t = q("[data-lmore]"))) { const box = $("lp" + t.dataset.lmore); box.classList.toggle("open"); t.textContent = box.classList.contains("open") ? "Свернуть" : "Весь текст"; return; }
+  if ((t = q("[data-lcopy]"))) {
+    if (await copyText(LPROMPTS[+t.dataset.lcopy])) { haptic(); t.textContent = "✓ Скопировано"; t.classList.replace("btn-gold", "btn-green"); toast("Скопировано: вставьте в Claude на компьютере"); setTimeout(() => { t.textContent = "📋 Скопировать"; t.classList.replace("btn-green", "btn-gold"); }, 2200); }
+    else { haptic("error"); toast("Не получилось скопировать: нажмите «Весь текст» и выделите вручную"); }
+    return;
+  }
   if ((t = q("[data-done]"))) return finish(t.dataset.done);
   if ((t = q("[data-fav]"))) { const id = t.dataset.fav; fav.has(id) ? fav.delete(id) : fav.add(id); saveFav(); haptic(); t.classList.toggle("on"); t.textContent = fav.has(id) ? "★" : "☆"; toast(fav.has(id) ? "Добавлено в избранное" : "Убрано из избранного"); return; }
   if ((t = q("[data-lib]"))) { libTab = t.dataset.lib; return renderLib(); }
   if ((t = q("[data-folder]"))) {
     tap(); const f = t.dataset.folder;
     if (f === "people") return showTab("people");
-    if (f === "course") return openBot("lead");
+    if (f === "course") return openStudy();
     if (f === "channel") return openTgLink(C.channelUrl);
     if (f === "prompts") return openPrompts();
   }
@@ -507,7 +535,98 @@ document.addEventListener("click", async (e) => {
   }
   if ((t = q("[data-more]"))) { const box = $("pr" + t.dataset.more); box.classList.toggle("open"); t.textContent = box.classList.contains("open") ? "Свернуть" : "Весь текст"; }
 });
-tg?.BackButton?.onClick(() => (cur ? openCourse(COURSES.find((x) => x.ids.includes(cur))?.id ?? "main") : closePage()));
+tg?.BackButton?.onClick(() => (curLesson ? openStudy() : cur ? openCourse(COURSES.find((x) => x.ids.includes(cur))?.id ?? "main") : closePage()));
+
+// ---------- обучение «ИИ-автоматизация бизнеса»: уроки приходят с сервера только тем, кому открыт доступ ----------
+let STUDY = null, track = "content", curLesson = null, LPROMPTS = [];
+const LK = (id) => "L:" + id;
+const pickT = (v) => (v && typeof v === "object" ? v[track] ?? v.content : v);
+const studyOpen = () => Boolean(ME?.courseAccess);
+function rich(s) {
+  let h = esc(s).replace(/&lt;(\/?)(b|i|u|code)&gt;/g, "<$1$2>");
+  h = h.replace(/&lt;a href=&quot;(https:\/\/[^"&]+)&quot;&gt;(.*?)&lt;\/a&gt;/g, '<a href="#" data-ext-url="$1">$2</a>');
+  return h.replace(/\n/g, "<br>");
+}
+const cfile = (name, ext) => `${C.apiUrl}/media/${name}.${ext}?t=${encodeURIComponent(STUDY.token)}`;
+const sessionIds = (s) => s.lessons ?? s[track] ?? [];
+const trackSessions = () => STUDY.sessions.filter((s) => sessionIds(s).length);
+const trackLessons = () => [...new Set(trackSessions().flatMap(sessionIds))];
+async function loadStudy() {
+  if (STUDY) return STUDY;
+  if (!inTg) throw new Error("Откройте приложение из Telegram");
+  const r = await fetch(`${C.apiUrl}/api/course`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error || "Ошибка");
+  return (STUDY = d);
+}
+async function openStudy() {
+  if (!studyOpen()) return openBot("lead");
+  tap(); curLesson = null; cur = null;
+  $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="skel"></div>`; openPage();
+  try { await loadStudy(); } catch (e) { $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="empty">${esc(e.message)}</div>`; return; }
+  const all = trackLessons(); const k = all.filter((id) => done.has(LK(id))).length;
+  $("pageBody").innerHTML = `
+    <button class="back" data-close>‹ Назад</button>
+    <h1 class="h ttl">Обучение <span class="gold">автоматизация бизнеса</span></h1>
+    <div class="tabs2">${Object.entries(STUDY.tracks).map(([id, t]) => `<button class="${id === track ? "on" : ""}" data-track="${id}">${t.emoji} ${esc(t.title)}</button>`).join("")}</div>
+    <p class="sub">${esc(STUDY.tracks[track].about)}</p>
+    <p class="sub">Пройдено ${k} из ${all.length}</p>
+    <div class="bar"><i style="width:${all.length ? (k / all.length) * 100 : 0}%"></i></div>
+    ${trackSessions().map((s) => `
+      <div class="sess"><small>${s.bonus ? "Бонус" : `Занятие ${s.n} · неделя ${s.week}`}</small><b>${esc(pickT(s.title))}</b><small>${esc(pickT(s.goal))}</small></div>
+      ${sessionIds(s).map((id, i) => { const l = STUDY.lessons[id]; return `<button class="les" data-lesson="${id}"><span class="th num ${done.has(LK(id)) ? "ok" : ""}">${i + 1}</span><span><small>${l.mins} мин</small><b>${esc(l.title)}</b></span></button>`; }).join("")}
+      ${pickT(s.homework) ? `<details class="hw"><summary>📝 Домашнее задание</summary><div>${rich(pickT(s.homework))}</div></details>` : ""}`).join("")}`;
+  $("page").scrollTop = 0;
+}
+function openLesson(id) {
+  const l = STUDY?.lessons[id]; if (!l) return openStudy();
+  tap(); curLesson = id; cur = null; LPROMPTS = [];
+  hist = [{ id: LK(id), at: Date.now() }, ...hist.filter((h) => h.id !== LK(id))]; saveHist();
+  const s = trackSessions().find((x) => sessionIds(x).includes(id));
+  const steps = l.steps.map((st) => {
+    let h = "";
+    if (st.t) h += `<div>${rich(st.t)}</div>`;
+    if (st.img) h += `<img class="shot" loading="lazy" src="${cfile(st.img, "jpg")}" alt="">`;
+    if (st.video) h += `<div class="player" style="margin:10px 0 0"><video controls playsinline preload="metadata" src="${cfile(st.video, "mp4")}"></video></div>`;
+    if (st.file) h += `<button class="btn btn-gold btn-wide" data-kit="${esc(st.file)}" style="margin-top:4px">📦 Получить файл ${esc(st.file)} в чат</button>`;
+    if (st.prompt) {
+      const i = LPROMPTS.push(pickT(st.prompt.text)) - 1;
+      return `<div class="prompt" id="lp${i}"><div class="prompt-label">${esc(st.prompt.title)}</div><div class="prompt-text">${esc(LPROMPTS[i])}</div>
+        <div class="prompt-actions"><button class="btn btn-gold" data-lcopy="${i}">📋 Скопировать</button><button class="btn btn-soft" data-lmore="${i}">Весь текст</button></div></div>`;
+    }
+    return `<div class="stp">${h}</div>`;
+  }).join("");
+  const alt = l.alt && STUDY.lessons[l.alt];
+  $("pageBody").innerHTML = `
+    <button class="back" data-study>‹ Обучение</button>
+    <div class="player"><div class="ph">Видео к этому уроку скоро появится.<br>Шаги и промпты уже здесь 👇</div></div>
+    <div class="eyebrow">${s ? (s.bonus ? "Бонус" : `Занятие ${s.n}`) : ""} · ${l.mins} минут</div>
+    <h1 class="h lt">${esc(l.title)}</h1>
+    ${alt ? `<button class="btn btn-soft btn-wide" data-lesson="${alt.id}" style="margin:0 0 14px">Другой вариант: ${esc(alt.title)}</button>` : ""}
+    ${steps}
+    ${l.done ? `<div class="tip"><span>✅</span><span><b>Урок готов, когда:</b> ${esc(l.done)}</span></div>` : ""}
+    ${l.trouble ? `<div class="tip"><span>🆘</span><span><b>Если не получается:</b> ${esc(l.trouble)}</span></div>` : ""}
+    <div class="lesson-acts">
+      <button class="btn btn-soft" data-ext-url="https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Здравствуйте! Вопрос по уроку «${l.title}».`)}">🆘 Вопрос</button>
+      <button class="btn ${done.has(LK(id)) ? "btn-soft" : "btn-gold"}" data-ldone="${id}">${done.has(LK(id)) ? "Дальше ›" : "✓ Пройдено"}</button>
+    </div>`;
+  openPage();
+}
+function finishLesson(id) {
+  const was = done.has(LK(id));
+  if (!was) { done.add(LK(id)); saveDone(); celebrate("✓", "Урок пройден"); }
+  const all = trackLessons(); const i = all.indexOf(id);
+  const nx = all.slice(i + 1).find((x) => !done.has(LK(x)));
+  setTimeout(() => (nx ? openLesson(nx) : openStudy()), was ? 0 : 900);
+}
+async function sendKit(btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "Отправляю…";
+  try {
+    const r = await fetch(`${C.apiUrl}/api/kit?f=${encodeURIComponent(btn.dataset.kit)}`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || "Ошибка");
+    haptic(); toast("Файл в чате с ботом: откройте его на компьютере и сохраните");
+  } catch (e) { haptic("error"); toast(e.message); }
+  btn.disabled = false; btn.textContent = old;
+}
 
 // база промптов: все промпты всех практик одним списком
 function openPrompts() {
@@ -525,7 +644,7 @@ function openPrompts() {
   if (u?.first_name) $("meName").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
   if (u?.photo_url) $("ava").innerHTML = `<img src="${esc(u.photo_url)}" alt="">`;
   else if (u?.first_name) $("ava").textContent = (u.first_name[0] + (u.last_name?.[0] ?? "")).toUpperCase();
-  done = new Set(await loadKey("praktikum_done", [])); fav = new Set(await loadKey("praktikum_fav", [])); hist = await loadKey("praktikum_hist", []);
+  done = new Set(await loadKey("praktikum_done", [])); fav = new Set(await loadKey("praktikum_fav", [])); hist = await loadKey("praktikum_hist", []); track = await loadKey("study_track", "content");
   renderHome(); renderChats(); loadPeople(); loadMe();
 })();
 </script>
