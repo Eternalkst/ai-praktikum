@@ -203,7 +203,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 11;
+const APP_VERSION = 12;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -336,7 +336,7 @@ function studyCard() {
   const open = studyOpen();
   return `<div class="course"><div class="bg" style="background-image:url('img/deck-about.jpg')"></div><div class="in">
     <div class="h">Обучение<span>автоматизация бизнеса</span></div>
-    <p>9 занятий с Claude: контент-завод или ИИ-продавец. Уроки, промпты и файлы</p>
+    <p>Соберёте себе контент-завод: рилсы с вашим голосом, посты и карусели. Или ИИ-продавца, который сам отвечает клиентам и собирает заявки</p>
     <div class="row"><span class="pill">${open ? "ОТКРЫТО" : "ПО ЗАПИСИ"}</span>
     <button class="start" data-course="study"><span>${open ? "Открыть" : "🔒 Хочу на обучение"}</span><span>→</span></button></div></div></div>`;
 }
