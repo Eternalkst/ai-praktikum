@@ -78,6 +78,15 @@
   .les .th.num { width: 56px; height: 56px; display: grid; place-items: center; font-weight: 800; color: var(--gold); font-size: 20px; background: var(--card-2); }
   .les .th.num::after { display: none; } .les .th.num.ok { background: var(--green); color: var(--ink); }
   .hw { margin: 8px 0 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 14px; color: #E9E4D8; } .hw summary { cursor: pointer; color: var(--gold); font-weight: 700; } .hw div { margin-top: 8px; line-height: 1.5; }
+  .course.study-lock { background: #1a1a1a; }
+  .course.study-lock .bg { filter: grayscale(1) brightness(.55); }
+  .course.study-lock .h, .course.study-lock .h span, .course.study-lock p { color: #9a968e; }
+  .course.study-lock .pill { color: #9a968e; }
+  .course.study-lock .start { background: #2b2b2b; color: #cfcac0; }
+  .lockbadge { position: absolute; right: 18px; top: 18px; width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.55); border: 1px solid #444; display: grid; place-items: center; font-size: 26px; }
+  .pick { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin: 0 0 14px; }
+  .pick b { font-size: 20px; display: block; } .pick p { color: var(--muted); margin: 8px 0; }
+  .pick ul { margin: 0 0 14px; padding-left: 20px; line-height: 1.55; color: #E9E4D8; }
   .les.lock { opacity: .45; } .les.lock .th::after { content: "🔒"; background: #333; }
 
   /* урок */
@@ -203,7 +212,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -334,11 +343,11 @@ function renderHome() {
 
 function studyCard() {
   const open = studyOpen();
-  return `<div class="course"><div class="bg" style="background-image:url('img/deck-about.jpg')"></div><div class="in">
-    <div class="h">Обучение<span>автоматизация бизнеса</span></div>
+  return `<div class="course ${open ? "" : "study-lock"}"><div class="bg" style="background-image:url('img/deck-about.jpg')"></div><div class="in">
+    ${open ? "" : `<div class="lockbadge">🔒</div>`}<div class="h">Обучение<span>автоматизация бизнеса</span></div>
     <p>Соберёте себе контент-завод: рилсы с вашим голосом, посты и карусели. Или ИИ-продавца, который сам отвечает клиентам и собирает заявки</p>
     <div class="row"><span class="pill">${open ? "ОТКРЫТО" : "ПО ЗАПИСИ"}</span>
-    <button class="start" data-course="study"><span>${open ? "Открыть" : "🔒 Хочу на обучение"}</span><span>→</span></button></div></div></div>`;
+    <button class="start" data-course="study"><span>${open ? "Открыть" : "Хочу на обучение"}</span><span>→</span></button></div></div></div>`;
 }
 
 // ---------- список уроков курса ----------
@@ -499,6 +508,7 @@ document.addEventListener("click", async (e) => {
   if ((t = q("[data-open]"))) return t.dataset.open.startsWith("L:") ? (STUDY ? openLesson(t.dataset.open.slice(2)) : openStudy()) : openPractice(t.dataset.open);
   if (q("[data-study]")) return openStudy();
   if ((t = q("[data-track]"))) { track = t.dataset.track; saveKey("study_track", track); return openStudy(); }
+  if ((t = q("[data-choose]"))) return askChoose(t.dataset.choose);
   if ((t = q("[data-lesson]"))) return openLesson(t.dataset.lesson);
   if ((t = q("[data-ldone]"))) return finishLesson(t.dataset.ldone);
   if ((t = q("[data-kit]"))) return sendKit(t);
@@ -551,23 +561,49 @@ const cfile = (name, ext) => `${C.apiUrl}/media/${name}.${ext}?t=${encodeURIComp
 const sessionIds = (s) => s.lessons ?? s[track] ?? [];
 const trackSessions = () => STUDY.sessions.filter((s) => sessionIds(s).length);
 const trackLessons = () => [...new Set(trackSessions().flatMap(sessionIds))];
-async function loadStudy() {
-  if (STUDY) return STUDY;
+async function loadStudy(choose) {
+  if (STUDY && !choose) return STUDY;
   if (!inTg) throw new Error("Откройте приложение из Telegram");
-  const r = await fetch(`${C.apiUrl}/api/course`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
+  const r = await fetch(`${C.apiUrl}/api/course${choose ? `?choose=${choose}` : ""}`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "Ошибка");
+  if (d.track && !d.admin) track = d.track; // выбор ученика хранится на сервере и не меняется
   return (STUDY = d);
+}
+// экран выбора: один раз и навсегда
+const TRACK_WHAT = {
+  content: ["Рилсы из ваших видео с субтитрами и обложками", "Ваш голос: ИИ озвучивает тексты", "Цифровой двойник: рилсы без съёмки", "Посты, карусели и контент-план", "Публикация в Instagram по одной кнопке"],
+  sales: ["Бот отвечает клиентам в Telegram, Instagram и WhatsApp", "Знает ваши цены и услуги, не выдумывает", "Собирает заявки и передаёт вам горячих клиентов", "Сначала черновики, потом сам", "Экзамен для бота перед запуском"],
+};
+function renderChoice() {
+  $("pageBody").innerHTML = `
+    <button class="back" data-close>‹ Назад</button>
+    <h1 class="h ttl">Что будем <span class="gold">автоматизировать?</span></h1>
+    <p class="sub">Выберите одно направление. Поменять его потом будет нельзя.</p>
+    ${Object.entries(STUDY.tracks).map(([id, t]) => `<div class="pick"><b>${t.emoji} ${esc(t.title)}</b><p>${esc(t.about)}</p>
+      <ul>${(TRACK_WHAT[id] ?? []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <button class="btn btn-gold btn-wide" data-choose="${id}">Выбрать</button></div>`).join("")}`;
+  $("page").scrollTop = 0;
+}
+function askChoose(id) {
+  const name = STUDY.tracks[id].title;
+  const go = async (ok) => {
+    if (!ok) return;
+    try { await loadStudy(id); haptic(); openStudy(); } catch (e) { haptic("error"); toast(e.message); }
+  };
+  const msg = `Выбрать «${name}»? Поменять направление потом будет нельзя.`;
+  if (tg?.showConfirm && inTg) tg.showConfirm(msg, go); else go(confirm(msg));
 }
 async function openStudy() {
   if (!studyOpen()) return openBot("lead");
   tap(); curLesson = null; cur = null;
   $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="skel"></div>`; openPage();
   try { await loadStudy(); } catch (e) { $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="empty">${esc(e.message)}</div>`; return; }
+  if (!STUDY.track && !STUDY.admin) return renderChoice();
   const all = trackLessons(); const k = all.filter((id) => done.has(LK(id))).length;
   $("pageBody").innerHTML = `
     <button class="back" data-close>‹ Назад</button>
     <h1 class="h ttl">Обучение <span class="gold">автоматизация бизнеса</span></h1>
-    <div class="tabs2">${Object.entries(STUDY.tracks).map(([id, t]) => `<button class="${id === track ? "on" : ""}" data-track="${id}">${t.emoji} ${esc(t.title)}</button>`).join("")}</div>
+    ${STUDY.admin ? `<div class="tabs2">${Object.entries(STUDY.tracks).map(([id, t]) => `<button class="${id === track ? "on" : ""}" data-track="${id}">${t.emoji} ${esc(t.title)}</button>`).join("")}</div>` : `<div class="eyebrow">${STUDY.tracks[track].emoji} ${esc(STUDY.tracks[track].title)}</div>`}
     <p class="sub">${esc(STUDY.tracks[track].about)}</p>
     <p class="sub">Пройдено ${k} из ${all.length}</p>
     <div class="bar"><i style="width:${all.length ? (k / all.length) * 100 : 0}%"></i></div>
