@@ -212,7 +212,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -367,8 +367,14 @@ function openPage() { $("page").scrollTop = 0; $("page").classList.add("on"); tr
 function closePage() { curLesson = null; const v = $("pageBody").querySelector("video"); if (v) v.pause(); $("page").classList.remove("on"); cur = null; renderHome(); try { tg?.BackButton?.hide(); } catch {} }
 
 // ---------- урок с видео внутри ----------
+function screenBlock(p) {
+  if (!C.screens?.includes(p.id)) return "";
+  const t = ME?.demo ? "demo" : ME?.mediaToken; if (!t) return "";
+  return `<div class="eyebrow" style="margin-top:4px">🖥 Пошагово на экране: смотрите и повторяйте</div><div class="player"><video controls playsinline preload="metadata" src="${C.apiUrl}/media/${p.id}-screen.mp4?t=${encodeURIComponent(t)}"></video></div>`;
+}
 function videoBlock(p) {
-  if (p.botButton) return "";
+  if (p.botButton) return screenBlock(p);
+  if (C.screens?.includes(p.id) && !C.videos?.includes(p.id)) return screenBlock(p);
   if (!C.videos?.includes(p.id)) return `<div class="player"><div class="ph">Видео к этой практике скоро появится.<br>Инструкция и промпты уже здесь 👇</div></div>`;
   if (ME?.demo) return `<div class="player"><video controls playsinline preload="metadata" poster="${thumb(p.id)}" src="${C.apiUrl}/media/${p.id}.mp4?t=demo"></video></div>`;
   if (!ME?.mediaToken) return `<div class="player"><div class="ph">Видео откроется после записи на практикум</div></div>`;
@@ -382,6 +388,7 @@ function openPractice(id) {
   $("pageBody").innerHTML = `
     <button class="back" data-course="${c?.id ?? "main"}">‹ ${esc(c ? c.t1 : "Назад")}</button>
     ${videoBlock(p)}
+    ${C.videos?.includes(p.id) ? screenBlock(p) : ""}
     <div class="eyebrow">${esc(p.eyebrow)}</div>
     <h1 class="h lt">${esc(titleOf(p))}</h1>
     <p class="intro">${esc(p.intro)}</p>
