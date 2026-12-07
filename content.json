@@ -262,6 +262,7 @@
   "screens": [
     "p1",
     "employee",
-    "honest"
+    "honest",
+    "p2"
   ]
 }
