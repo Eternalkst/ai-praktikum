@@ -568,9 +568,9 @@ const LK = (id) => "L:" + id;
 const pickT = (v) => (v && typeof v === "object" ? v[track] ?? v.content : v);
 const studyOpen = () => Boolean(prod === "main" ? ME?.courseAccess : shopItem(prod)?.open);
 function setProd(p) { if (p && p !== prod) { prod = p; STUDY = null; } }
-// урок из истории: r0–r9 — курс «Рилсы», n… — «Нейросети», p… — «Психология», остальное — основное обучение
-const PROD_OF = { r: "reels", n: "neuro", k: "money", p: "mind" };
-async function openSaved(id) { setProd(/^[rnkp]\d+$/.test(id) ? PROD_OF[id[0]] : ME?.courseAccess ? "main" : (ME?.shop ?? []).find((x) => x.open)?.id ?? "main"); if (studyOpen()) await loadStudy().catch(() => {}); return STUDY ? openLesson(id) : openStudy(); }
+// урок из истории: r… и b… — курс «Рилсы», n… — «Нейросети», p… — «Психология», остальное — основное обучение
+const PROD_OF = { r: "reels", b: "reels", n: "neuro", k: "money", p: "mind" };
+async function openSaved(id) { setProd(/^[brnkp]\d+$/.test(id) ? PROD_OF[id[0]] : ME?.courseAccess ? "main" : (ME?.shop ?? []).find((x) => x.open)?.id ?? "main"); if (studyOpen()) await loadStudy().catch(() => {}); return STUDY ? openLesson(id) : openStudy(); }
 function rich(s) {
   let h = esc(s).replace(/&lt;(\/?)(b|i|u|code)&gt;/g, "<$1$2>");
   h = h.replace(/&lt;a href=&quot;(https:\/\/[^"&]+)&quot;&gt;(.*?)&lt;\/a&gt;/g, '<a href="#" data-ext-url="$1">$2</a>');
