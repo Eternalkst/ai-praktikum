@@ -212,7 +212,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 15;
+const APP_VERSION = 16;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -332,7 +332,7 @@ function renderHome() {
         <div class="row"><span class="pill ${k === c.ids.length ? "done" : ""}">${k} ИЗ ${c.ids.length}</span>
         <button class="start" data-course="${c.id}"><span>${locked() ? "🔒 Закрыто" : k ? "Продолжить" : "Начать путь"}</span><span>→</span></button></div>
       </div></div>`;
-  }).join("") + studyCard();
+  }).join("") + studyCard() + shopCards();
   $("folders").innerHTML = [
     { id: "prompts", t: "База промптов", img: "img/deck-laptop.jpg" },
     { id: "people", t: "Отзывы", img: "img/aida-poster.jpg" },
@@ -341,6 +341,13 @@ function renderHome() {
   ].map((f) => `<button class="folder" data-folder="${f.id}"><div class="box"><div class="pic" style="background-image:url('${f.img}')"></div><b>${esc(f.t)}</b></div></button>`).join("");
 }
 
+// отдельные курсы: у каждого свой замок. Список присылает сервер: купленные и те, что в продаже (админу все)
+const shopItem = (id) => (ME?.shop ?? []).find((x) => x.id === id);
+const shopCards = () => (ME?.shop ?? []).map((s) => `<div class="course ${s.open ? "" : "study-lock"}"><div class="bg" style="background-image:url('${esc(s.img)}')"></div><div class="in">
+    ${s.open ? "" : `<div class="lockbadge">🔒</div>`}<div class="h">${esc(s.title)}<span>${esc(s.sub)}</span></div>
+    <p>${esc(s.text)}</p>
+    <div class="row"><span class="pill">${s.open ? (s.hidden ? "НЕ В ПРОДАЖЕ" : "ОТКРЫТО") : s.price ? `${Number(s.price).toLocaleString("ru-RU")} ₸` : "ГОТОВИТСЯ"}</span>
+    <button class="start" data-course="shop:${esc(s.id)}"><span>${s.open ? "Открыть" : "Подробнее"}</span><span>→</span></button></div></div></div>`).join("");
 function studyCard() {
   const open = studyOpen();
   return `<div class="course ${open ? "" : "study-lock"}"><div class="bg" style="background-image:url('img/deck-about.jpg')"></div><div class="in">
@@ -511,8 +518,8 @@ document.addEventListener("click", async (e) => {
   let t;
   if ((t = q("[data-tab]"))) { tap(); return showTab(t.dataset.tab); }
   if (q("[data-close]")) return closePage();
-  if ((t = q("[data-course]"))) return t.dataset.course === "study" ? openStudy() : openCourse(t.dataset.course);
-  if ((t = q("[data-open]"))) return t.dataset.open.startsWith("L:") ? (STUDY ? openLesson(t.dataset.open.slice(2)) : openStudy()) : openPractice(t.dataset.open);
+  if ((t = q("[data-course]"))) return t.dataset.course === "study" ? openStudy("main") : t.dataset.course.startsWith("shop:") ? openStudy(t.dataset.course.slice(5)) : openCourse(t.dataset.course);
+  if ((t = q("[data-open]"))) return t.dataset.open.startsWith("L:") ? openSaved(t.dataset.open.slice(2)) : openPractice(t.dataset.open);
   if (q("[data-study]")) return openStudy();
   if ((t = q("[data-track]"))) { track = t.dataset.track; saveKey("study_track", track); return openStudy(); }
   if ((t = q("[data-choose]"))) return askChoose(t.dataset.choose);
@@ -555,10 +562,15 @@ document.addEventListener("click", async (e) => {
 tg?.BackButton?.onClick(() => (curLesson ? openStudy() : cur ? openCourse(COURSES.find((x) => x.ids.includes(cur))?.id ?? "main") : closePage()));
 
 // ---------- обучение «ИИ-автоматизация бизнеса»: уроки приходят с сервера только тем, кому открыт доступ ----------
+let prod = "main"; // main — основное обучение, иначе id отдельного курса
 let STUDY = null, track = "content", curLesson = null, LPROMPTS = [];
 const LK = (id) => "L:" + id;
 const pickT = (v) => (v && typeof v === "object" ? v[track] ?? v.content : v);
-const studyOpen = () => Boolean(ME?.courseAccess);
+const studyOpen = () => Boolean(prod === "main" ? ME?.courseAccess : shopItem(prod)?.open);
+function setProd(p) { if (p && p !== prod) { prod = p; STUDY = null; } }
+// урок из истории: r0–r9 — курс «Рилсы», n… — «Нейросети», p… — «Психология», остальное — основное обучение
+const PROD_OF = { r: "reels", n: "neuro", p: "mind" };
+async function openSaved(id) { setProd(/^[rnp]\d+$/.test(id) ? PROD_OF[id[0]] : ME?.courseAccess ? "main" : (ME?.shop ?? []).find((x) => x.open)?.id ?? "main"); if (studyOpen()) await loadStudy().catch(() => {}); return STUDY ? openLesson(id) : openStudy(); }
 function rich(s) {
   let h = esc(s).replace(/&lt;(\/?)(b|i|u|code)&gt;/g, "<$1$2>");
   h = h.replace(/&lt;a href=&quot;(https:\/\/[^"&]+)&quot;&gt;(.*?)&lt;\/a&gt;/g, '<a href="#" data-ext-url="$1">$2</a>');
@@ -571,9 +583,9 @@ const trackLessons = () => [...new Set(trackSessions().flatMap(sessionIds))];
 async function loadStudy(choose) {
   if (STUDY && !choose) return STUDY;
   if (!inTg) throw new Error("Откройте приложение из Telegram");
-  const r = await fetch(`${C.apiUrl}/api/course${choose ? `?choose=${choose}` : ""}`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
+  const r = await fetch(`${C.apiUrl}/api/course${prod !== "main" ? `?p=${prod}` : choose ? `?choose=${choose}` : ""}`, { method: "POST", headers: { "content-type": "text/plain" }, body: tg.initData });
   const d = await r.json(); if (!r.ok) throw new Error(d.error || "Ошибка");
-  if (d.track && !d.admin) track = d.track; // выбор ученика хранится на сервере и не меняется
+  if (prod !== "main") track = prod; else if (d.track && !d.admin) track = d.track; else if (!d.tracks[track]) track = "content"; // выбор ученика хранится на сервере и не меняется
   return (STUDY = d);
 }
 // экран выбора: один раз и навсегда
@@ -600,8 +612,9 @@ function askChoose(id) {
   const msg = `Выбрать «${name}»? Поменять направление потом будет нельзя.`;
   if (tg?.showConfirm && inTg) tg.showConfirm(msg, go); else go(confirm(msg));
 }
-async function openStudy() {
-  if (!studyOpen()) return openBot("lead");
+async function openStudy(p) {
+  setProd(p);
+  if (!studyOpen()) return openBot(prod === "main" ? "lead" : prod);
   tap(); curLesson = null; cur = null;
   $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="skel"></div>`; openPage();
   try { await loadStudy(); } catch (e) { $("pageBody").innerHTML = `<button class="back" data-close>‹ Назад</button><div class="empty">${esc(e.message)}</div>`; return; }
@@ -609,7 +622,7 @@ async function openStudy() {
   const all = trackLessons(); const k = all.filter((id) => done.has(LK(id))).length;
   $("pageBody").innerHTML = `
     <button class="back" data-close>‹ Назад</button>
-    <h1 class="h ttl">Обучение <span class="gold">автоматизация бизнеса</span></h1>
+    <h1 class="h ttl">${prod !== "main" ? `${esc(shopItem(prod)?.title ?? "")} <span class="gold">${esc(shopItem(prod)?.sub ?? "")}</span>` : `Обучение <span class="gold">автоматизация бизнеса</span>`}</h1>
     ${STUDY.admin ? `<div class="tabs2">${Object.entries(STUDY.tracks).map(([id, t]) => `<button class="${id === track ? "on" : ""}" data-track="${id}">${t.emoji} ${esc(t.title)}</button>`).join("")}</div>` : `<div class="eyebrow">${STUDY.tracks[track].emoji} ${esc(STUDY.tracks[track].title)}</div>`}
     <p class="sub">${esc(STUDY.tracks[track].about)}</p>
     <p class="sub">Пройдено ${k} из ${all.length}</p>
@@ -640,7 +653,7 @@ function openLesson(id) {
   }).join("");
   const alt = l.alt && STUDY.lessons[l.alt];
   $("pageBody").innerHTML = `
-    <button class="back" data-study>‹ Обучение</button>
+    <button class="back" data-study>‹ ${prod === "main" ? "Обучение" : esc(shopItem(prod)?.title ?? "Назад")}</button>
     ${l.video ? `<div class="player"><video controls playsinline preload="metadata" src="${cfile(l.video, "mp4")}"></video></div>` : `<div class="player"><div class="ph">Видео к этому уроку скоро появится.<br>Шаги и промпты уже здесь 👇</div></div>`}
     <div class="eyebrow">${s ? (s.bonus ? "Бонус" : `Занятие ${s.n}`) : ""} · ${l.mins} минут</div>
     <h1 class="h lt">${esc(l.title)}</h1>
