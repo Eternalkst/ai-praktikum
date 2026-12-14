@@ -211,7 +211,7 @@
 
 <script>
 // номер версии приложения: меняйте вместе с ?v= в WEBAPP_URL (wrangler.toml), иначе Telegram покажет старую копию
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 const tg = window.Telegram?.WebApp;
 const inTg = Boolean(tg?.initData);
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#050505"); tg.setBackgroundColor("#050505"); tg.setBottomBarColor?.("#050505"); } catch {} }
@@ -477,6 +477,7 @@ async function loadMe() {
 function renderMe() {
   if (ME.error) { $("bonus").innerHTML = `<div class="card">Не удалось загрузить баллы. Проверьте интернет и откройте приложение ещё раз.</div>`; return renderHome(); }
   if (ME.name) $("meName").textContent = ME.name;
+  if (ME.photo) $("ava").innerHTML = `<img src="${esc(ME.photo)}" alt="">`;
   $("meStatus").innerHTML = ME.access ? `Участник практикума<i>доступ навсегда</i>` : ME.status === "paid" ? "Записан на практикум" : `Гость<i>практики закрыты</i>`;
   $("eventBox").innerHTML = ME.nextEvent ? `<div class="event" style="margin-top:14px"><small>Ближайшая встреча</small><b>${esc(ME.nextEvent)}</b></div>` : "";
   try {
@@ -697,7 +698,7 @@ function openPrompts() {
   $("ver").textContent = `Версия ${APP_VERSION}${tg?.platform ? ` · ${tg.platform} · Telegram ${tg.version}` : ""}`;
   const u = tg?.initDataUnsafe?.user;
   if (u?.first_name) $("meName").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ");
-  if (u?.photo_url) $("ava").innerHTML = `<img src="${esc(u.photo_url)}" alt="">`;
+  if (u?.photo_url && !/\.svg/i.test(u.photo_url)) $("ava").innerHTML = `<img src="${esc(u.photo_url)}" alt="">`;
   else if (u?.first_name) $("ava").textContent = (u.first_name[0] + (u.last_name?.[0] ?? "")).toUpperCase();
   done = new Set(await loadKey("praktikum_done", [])); fav = new Set(await loadKey("praktikum_fav", [])); hist = await loadKey("praktikum_hist", []); track = await loadKey("study_track", "content");
   renderHome(); renderChats(); loadPeople(); loadMe();
