@@ -344,7 +344,7 @@ function renderHome() {
 const shopItem = (id) => (ME?.shop ?? []).find((x) => x.id === id);
 const shopCards = () => (ME?.shop ?? []).map((s) => `<div class="course ${s.open ? "" : "study-lock"}"><div class="bg" style="background-image:url('${esc(s.img)}')"></div><div class="in">
     ${s.open ? "" : `<div class="lockbadge">🔒</div>`}<div class="h">${esc(s.title)}<span>${esc(s.sub)}</span></div>
-    <p>${esc(s.text)}</p>
+    <p>${esc(s.text)}${s.after ? "<br><br>🎓 Откроется после обучения по автоматизации" : ""}</p>
     <div class="row"><span class="pill">${s.open ? (s.hidden ? "НЕ В ПРОДАЖЕ" : "ОТКРЫТО") : s.price ? `${Number(s.price).toLocaleString("ru-RU")} ₸` : "ГОТОВИТСЯ"}</span>
     <button class="start" data-course="shop:${esc(s.id)}"><span>${s.open ? "Открыть" : "Подробнее"}</span><span>→</span></button></div></div></div>`).join("");
 function studyCard() {
