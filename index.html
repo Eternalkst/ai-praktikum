@@ -41,11 +41,10 @@
 
   /* карточка-курс */
   .course { position: relative; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); overflow: hidden; min-height: 250px; }
-  .course .bg { position: absolute; inset: 0 0 0 30%; background-size: cover; background-position: center; }
-  .course .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--card) 0%, rgba(17,17,17,.65) 35%, rgba(17,17,17,.1) 70%), linear-gradient(0deg, var(--card) 0%, transparent 45%); }
-  .course .in { position: relative; padding: 22px 20px 18px; }
+  .course .bg { position: absolute; inset: 0 0 auto 0; aspect-ratio: 1024 / 656; background-size: cover; background-position: center top; -webkit-mask-image: linear-gradient(0deg, transparent 2%, #000 40%); mask-image: linear-gradient(0deg, transparent 2%, #000 40%); }
+  .course .in { position: relative; padding: calc(64% - 24px) 20px 18px; }
   .course .h { font-size: 34px; } .course .h span { color: var(--gold); display: block; }
-  .course p { margin: 14px 0 22px; max-width: 78%; color: #E9E4D8; }
+  .course p { margin: 10px 0 18px; color: #E9E4D8; }
   .course .row { display: flex; gap: 10px; align-items: center; }
   .pill { flex: none; padding: 14px 18px; border-radius: 999px; background: #0b0b0b; border: 1px solid var(--line); font: 600 20px var(--head); letter-spacing: .02em; }
   .pill.done { color: var(--green); }
@@ -223,8 +222,8 @@ const fmt = (n) => Number(n).toLocaleString("ru-RU").replace(/[, ]/g, " ");
 
 // курсы на главной: из практик content.json
 const COURSES = [
-  { id: "main", t1: "ИИ-практикум", t2: "для бизнеса", text: "7 практик: паспорт бизнеса, ИИ-сотрудник, посты, Reels, фото, продажи и ответы клиентам", ids: ["p1", "employee", "honest", "p2", "p3", "p4", "p5", "p6", "p7"], img: "img/deck-cover.jpg" },
-  { id: "bonus", t1: "Бонусы", t2: "песня и жизнь", text: "Своя песня за 5 минут и ИИ для дома, здоровья и отдыха", ids: ["song", "life"], img: "img/avatar-poster.jpg" },
+  { id: "main", t1: "ИИ-практикум", t2: "для бизнеса", text: "7 практик: паспорт бизнеса, ИИ-сотрудник, посты, Reels, фото, продажи и ответы клиентам", ids: ["p1", "employee", "honest", "p2", "p3", "p4", "p5", "p6", "p7"], img: "img/c-main.jpg" },
+  { id: "bonus", t1: "Бонусы", t2: "песня и жизнь", text: "Своя песня за 5 минут и ИИ для дома, здоровья и отдыха", ids: ["song", "life"], img: "img/c-bonus.jpg" },
 ];
 const MAIN = ["p1", "p2", "p3", "p4", "p5", "p6", "p7"];
 
